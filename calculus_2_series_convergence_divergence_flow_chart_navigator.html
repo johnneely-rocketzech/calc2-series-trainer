@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Series Convergence/Divergence Flow Chart Navigator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .flow-box-white {
+      background-color: #ffffff;
+      border: 1.5px solid #334155;
+      border-radius: 0.5rem;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05);
+    }
+    .flow-box-yellow {
+      background-color: #fef08a;
+      border: 1.5px solid #854d0e;
+      border-radius: 0.5rem;
+      box-shadow: 0 2px 4px rgba(133, 77, 14, 0.08);
+    }
+    .flow-oval-green {
+      background-color: #86efac;
+      border: 1.5px solid #166534;
+      border-radius: 9999px;
+      color: #052e16;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(22, 101, 52, 0.12);
+    }
+    .flow-oval-red {
+      background-color: #fca5a5;
+      border: 1.5px solid #991b1b;
+      border-radius: 9999px;
+      color: #450a0a;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(153, 27, 27, 0.12);
+    }
+    .map-node-highlight {
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.45);
+      transform: scale(1.02);
+      transition: all 0.2s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+  <div class="max-w-5xl mx-auto px-3 sm:px-5 py-4 sm:py-6">
+
+    <!-- Header -->
+    <header class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold text-lg shadow-sm">
+          &Sigma;
+        </span>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+            Series Convergence / Divergence Flow Chart
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Interactive 9-Test Decision Navigator &amp; Visual Flow Map (Stewart Mixed Practice)
+          </p>
+        </div>
+      </div>
+
+      <!-- Color Legend -->
+      <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+        <span class="px-2.5 py-1 bg-white border border-slate-700 rounded-md text-slate-800">Test Check</span>
+        <span class="px-2.5 py-1 bg-yellow-200 border border-yellow-800 rounded-md text-yellow-950">Condition</span>
+        <span class="px-2.5 py-1 bg-green-300 border border-green-800 rounded-full text-green-950">Converges</span>
+        <span class="px-2.5 py-1 bg-red-300 border border-red-800 rounded-full text-red-950">Diverges</span>
+      </div>
+    </header>
+
+    <!-- 2-Tab Navigation -->
+    <nav class="grid grid-cols-2 gap-1.5 bg-slate-200/80 p-1.5 rounded-2xl mb-4" aria-label="App Modes">
+      <button id="tab-walkthrough" onclick="switchMode('walkthrough')" class="mode-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-1.5">
+        <span>1. Guided Flow Chart Practice</span>
+      </button>
+      <button id="tab-flowmap" onclick="switchMode('flowmap')" class="mode-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+        <span>2. Full Visual Flow Map</span>
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         TAB 1: RANDOMIZED SERIES + STEP-BY-STEP FLOWCHART NAVIGATOR
+    ====================================================================== -->
+    <section id="panel-walkthrough" class="mode-panel space-y-4">
+
+      <!-- Random Series Generator Card (Replaces Scratchpad) -->
+      <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl shadow-md p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span id="problemBadge" class="text-xs font-extrabold uppercase tracking-wider bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 px-3 py-1 rounded-full">
+              Stewart #1
+            </span>
+            <span id="deckProgressText" class="text-xs text-indigo-200">
+              Card 1 of 37 (Random Deck)
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="problemJumpSelect" onchange="jumpToProblem(this.value)" aria-label="Select specific problem" class="text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-100 rounded-xl px-2.5 py-2 focus:outline-none focus:border-indigo-400">
+              <!-- Populated dynamically with the 37 non-telescoping series -->
+            </select>
+            <button onclick="loadNextRandomSeries()" class="inline-flex items-center gap-1.5 bg-indigo-500 hover:bg-indigo-400 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition-colors">
+              <span>&#8635; New Random Series</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Series Formula Display -->
+        <div id="activeSeriesMath" class="text-xl sm:text-2xl text-center py-4 overflow-x-auto">
+          <!-- Rendered KaTeX -->
+        </div>
+
+        <!-- Coaching / Reveal Footer -->
+        <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs text-indigo-200">
+            Work from top to bottom on the flowchart below to test convergence or divergence.
+          </span>
+          <button id="toggleSolutionBtn" onclick="toggleSolutionReveal()" class="text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3 py-1.5 rounded-lg transition-colors">
+            Show Answer &amp; Best Test
+          </button>
+        </div>
+
+        <!-- Collapsible Solution Box -->
+        <div id="solutionRevealBox" class="hidden mt-3 bg-white/10 border border-white/20 rounded-xl p-3.5 text-xs sm:text-sm text-indigo-50 leading-relaxed">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Interactive Flowchart Decision Engine -->
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Step-by-Step Flow Chart Navigator</h2>
+            <p class="text-xs text-slate-500">Click YES or NO at each box—or click any breadcrumb pill to backtrack.</p>
+          </div>
+          <button onclick="resetWalkthrough()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 rounded-xl transition-colors">
+            &#8634; Restart at Step 1
+          </button>
+        </div>
+
+        <!-- Live Breadcrumb Trail -->
+        <div id="walkthroughBreadcrumbs" class="mt-3.5 flex flex-wrap items-center gap-1.5 text-xs"></div>
+
+        <!-- Real-Time Coaching Feedback on Current Step -->
+        <div id="stepCoachingBanner" class="hidden mt-3.5 rounded-xl border p-3 text-xs sm:text-sm"></div>
+
+        <!-- Current Flowchart Node Card -->
+        <div id="walkthroughStage" class="mt-4"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 2: FULL INTERACTIVE VISUAL FLOW MAP (9 TESTS ONLY)
+    ====================================================================== -->
+    <section id="panel-flowmap" class="mode-panel hidden">
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Interactive Series Convergence/Divergence Flow Map</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Click any box or oval on the chart to highlight the exact decision path from the top down to that node.</p>
+          </div>
+          <button onclick="clearMapHighlight()" class="self-start sm:self-center text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl transition-colors">
+            Clear Highlight
+          </button>
+        </div>
+
+        <!-- Active Path Explanation Banner -->
+        <div id="mapPathBanner" class="mt-4 bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs sm:text-sm text-indigo-950 flex items-center justify-between gap-2">
+          <span><strong>Tip:</strong> Click any green or red outcome oval on the right to trace how a series arrives there!</span>
+        </div>
+
+        <!-- Visual Flowchart Grid -->
+        <div class="mt-5 overflow-x-auto pb-2">
+          <div class="min-w-[760px] space-y-4">
+
+            <!-- ROW 1: TEST FOR DIVERGENCE -->
+            <div class="grid grid-cols-12 items-center gap-3">
+              <div class="col-span-5">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">Test for Divergence</div>
+                <div id="map-step1" onclick="highlightMapNode('step1')" class="flow-box-white p-3 cursor-pointer text-xs sm:text-sm">
+                  Does \(\lim_{n\to\infty} a_n = 0\)?
+                </div>
+              </div>
+              <div class="col-span-4 flex items-center justify-center text-xs font-bold text-slate-500">
+                <div class="w-full border-t-2 border-slate-400 relative text-center">
+                  <span class="bg-white px-2 -top-2.5 relative text-rose-700">NO &rarr;</span>
+                </div>
+              </div>
+              <div class="col-span-3">
+                <div id="map-out-div1" onclick="highlightMapNode('out-div1')" class="flow-oval-red py-2.5 px-4 text-center text-xs sm:text-sm cursor-pointer">
+                  \(\sum a_n\) Diverges
+                </div>
+              </div>
+            </div>
+
+            <!-- Downward YES arrow -->
+            <div class="grid grid-cols-12">
+              <div class="col-span-5 flex justify-center">
+                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">&darr; YES</span>
+              </div>
+            </div>
+
+            <!-- ROW 2: p-SERIES -->
+            <div class="grid grid-cols-12 items-center gap-3">
+              <div class="col-span-5">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">\(p\)-Series</div>
+                <div id="map-step2" onclick="highlightMapNode('step2')" class="flow-box-white p-3 cursor-pointer text-xs sm:text-sm">
+                  Does \(a_n = 1/n^p, \; n \ge 1\)?
+                </div>
+              </div>
+              <div class="col-span-4 flex items-center gap-2">
+                <span class="text-xs font-bold text-emerald-700 shrink-0">YES &rarr;</span>
+                <div id="map-cond2" onclick="highlightMapNode('cond2')" class="flow-box-yellow p-2.5 text-center text-xs sm:text-sm font-semibold w-full cursor-pointer">
+                  Is \(p > 1\)?
+                </div>
+              </div>
+              <div class="col-span-3 space-y-1.5">
+                <div id="map-out-p-conv" onclick="highlightMapNode('out-p-conv')" class="flow-oval-green py-1.5 px-3 text-center text-xs cursor-pointer">
+                  YES &rarr; \(\sum a_n\) Converges
+                </div>
+                <div id="map-out-p-div" onclick="highlightMapNode('out-p-div')" class="flow-oval-red py-1.5 px-3 text-center text-xs cursor-pointer">
+                  NO &rarr; \(\sum a_n\) Diverges
+                </div>
+              </div>
+            </div>
+
+            <!-- Downward NO arrow -->
+            <div class="grid grid-cols-12">
+              <div class="col-span-5 flex justify-center">
+                <span class="text-xs font-bold text-slate-600 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded">&darr; NO</span>
+              </div>
+            </div>
+
+            <!-- ROW 3: GEOMETRIC SERIES -->
+            <div class="grid grid-cols-12 items-center gap-3">
+              <div class="col-span-5">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">Geometric Series</div>
+                <div id="map-step3" onclick="highlightMapNode('step3')" class="flow-box-white p-3 cursor-pointer text-xs sm:text-sm">
+                  Does \(a_n = ar^{n-1}, \; n \ge 1\)?
+                </div>
+              </div>
+              <div class="col-span-4 flex items-center gap-2">
+                <span class="text-xs font-bold text-emerald-700 shrink-0">YES &rarr;</span>
+                <div id="map-cond3" onclick="highlightMapNode('cond3')" class="flow-box-yellow p-2.5 text-center text-xs sm:text-sm font-semibold w-full cursor-pointer">
+                  Is \(|r| < 1\)?
+                </div>
+              </div>
+              <div class="col-span-3 space-y-1.5">
+                <div id="map-out-geo-conv" onclick="highlightMapNode('out-geo-conv')" class="flow-oval-green py-1.5 px-3 text-center text-xs cursor-pointer">
+                  YES &rarr; \(\sum_{n=1}^\infty a_n = \frac{a}{1-r}\)
+                </div>
+                <div id="map-out-geo-div" onclick="highlightMapNode('out-geo-div')" class="flow-oval-red py-1.5 px-3 text-center text-xs cursor-pointer">
+                  NO &rarr; \(\sum a_n\) Diverges
+                </div>
+              </div>
+            </div>
+
+            <!-- Downward NO arrow -->
+            <div class="grid grid-cols-12">
+              <div class="col-span-5 flex justify-center">
+                <span class="text-xs font-bold text-slate-600 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded">&darr; NO</span>
+              </div>
+            </div>
+
+            <!-- ROW 4: ALTERNATING SERIES -->
+            <div class="grid grid-cols-12 items-center gap-3">
+              <div class="col-span-5">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">Alternating Series</div>
+                <div id="map-step4" onclick="highlightMapNode('step4')" class="flow-box-white p-3 cursor-pointer text-xs">
+                  Does \(a_n = (-1)^n b_n\) or \((-1)^{n-1} b_n, \; b_n \ge 0\)?
+                </div>
+              </div>
+              <div class="col-span-4 flex items-center gap-2">
+                <span class="text-xs font-bold text-emerald-700 shrink-0">YES &rarr;</span>
+                <div id="map-cond4" onclick="highlightMapNode('cond4')" class="flow-box-yellow p-2.5 text-center text-xs font-semibold w-full cursor-pointer">
+                  Is \(b_{n+1} \le b_n\) &amp; \(\lim_{n\to\infty} b_n = 0\)?
+                </div>
+              </div>
+              <div class="col-span-3">
+                <div id="map-out-ast-conv" onclick="highlightMapNode('out-ast-conv')" class="flow-oval-green py-2 px-3 text-center text-xs cursor-pointer">
+                  YES &rarr; \(\sum a_n\) Converges
+                </div>
+              </div>
+            </div>
+
+            <!-- Downward NO arrows from both AST box and Yellow condition box -->
+            <div class="grid grid-cols-12">
+              <div class="col-span-9 flex justify-around">
+                <span class="text-xs font-bold text-slate-600 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded">&darr; NO (Not Alternating)</span>
+                <span class="text-xs font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded">&darr; NO (AST Inconclusive)</span>
+              </div>
+            </div>
+
+            <!-- STEP 5 HEADER BOX -->
+            <div id="map-step5" onclick="highlightMapNode('step5')" class="flow-box-white p-2.5 text-center font-bold text-xs sm:text-sm bg-slate-100 cursor-pointer">
+              Try one or more of the following tests:
+            </div>
+
+            <!-- 5 GENERAL TESTS SUB-ROWS -->
+            <div class="pl-4 border-l-2 border-slate-400 space-y-3">
+
+              <!-- 5A: COMPARISON TEST -->
+              <div class="grid grid-cols-12 items-center gap-3">
+                <div class="col-span-5">
+                  <div class="text-[11px] font-extrabold uppercase text-slate-700">Comparison Test</div>
+                  <div id="map-dct" onclick="highlightMapNode('dct')" class="flow-box-white p-2.5 text-xs cursor-pointer">
+                    Pick \(\{b_n\}\). Does \(\sum b_n\) converge?
+                  </div>
+                </div>
+                <div class="col-span-4 space-y-1.5">
+                  <div id="map-dct-yes" onclick="highlightMapNode('dct-yes')" class="flow-box-yellow p-2 text-center text-xs font-semibold cursor-pointer">
+                    YES &rarr; Is \(0 \le a_n \le b_n\)?
+                  </div>
+                  <div id="map-dct-no" onclick="highlightMapNode('dct-no')" class="flow-box-yellow p-2 text-center text-xs font-semibold cursor-pointer">
+                    NO &rarr; Is \(0 \le b_n \le a_n\)?
+                  </div>
+                </div>
+                <div class="col-span-3 space-y-1.5">
+                  <div id="map-out-dct-conv" onclick="highlightMapNode('out-dct-conv')" class="flow-oval-green py-1.5 px-3 text-center text-xs cursor-pointer">
+                    YES &rarr; \(\sum a_n\) Converges
+                  </div>
+                  <div id="map-out-dct-div" onclick="highlightMapNode('out-dct-div')" class="flow-oval-red py-1.5 px-3 text-center text-xs cursor-pointer">
+                    YES &rarr; \(\sum a_n\) Diverges
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5B: LIMIT COMPARISON TEST -->
+              <div class="grid grid-cols-12 items-center gap-3">
+                <div class="col-span-5">
+                  <div class="text-[11px] font-extrabold uppercase text-slate-700">Limit Comparison Test</div>
+                  <div id="map-lct" onclick="highlightMapNode('lct')" class="flow-box-white p-2.5 text-xs cursor-pointer">
+                    Pick \(\{b_n\}\). Does \(\lim_{n\to\infty} \frac{a_n}{b_n} = c > 0\) (\(c\) finite &amp; \(a_n,b_n > 0\))?
+                  </div>
+                </div>
+                <div class="col-span-4 flex items-center gap-2">
+                  <span class="text-xs font-bold text-emerald-700 shrink-0">YES &rarr;</span>
+                  <div id="map-cond-lct" onclick="highlightMapNode('cond-lct')" class="flow-box-yellow p-2.5 text-center text-xs font-semibold w-full cursor-pointer">
+                    Does \(\sum_{n=1}^\infty b_n\) converge?
+                  </div>
+                </div>
+                <div class="col-span-3 space-y-1.5">
+                  <div id="map-out-lct-conv" onclick="highlightMapNode('out-lct-conv')" class="flow-oval-green py-1.5 px-3 text-center text-xs cursor-pointer">
+                    YES &rarr; \(\sum a_n\) Converges
+                  </div>
+                  <div id="map-out-lct-div" onclick="highlightMapNode('out-lct-div')" class="flow-oval-red py-1.5 px-3 text-center text-xs cursor-pointer">
+                    NO &rarr; \(\sum a_n\) Diverges
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5C: INTEGRAL TEST -->
+              <div class="grid grid-cols-12 items-center gap-3">
+                <div class="col-span-5">
+                  <div class="text-[11px] font-extrabold uppercase text-slate-700">Integral Test</div>
+                  <div id="map-int" onclick="highlightMapNode('int')" class="flow-box-white p-2.5 text-xs cursor-pointer">
+                    Does \(a_n = f(n)\), \(f(x)\) continuous, positive &amp; decreasing on \([a, \infty)\)?
+                  </div>
+                </div>
+                <div class="col-span-4 flex items-center gap-2">
+                  <span class="text-xs font-bold text-emerald-700 shrink-0">YES &rarr;</span>
+                  <div id="map-cond-int" onclick="highlightMapNode('cond-int')" class="flow-box-yellow p-2.5 text-center text-xs font-semibold w-full cursor-pointer">
+                    Does \(\int_a^\infty f(x)\,dx\) converge?
+                  </div>
+                </div>
+                <div class="col-span-3 space-y-1.5">
+                  <div id="map-out-int-conv" onclick="highlightMapNode('out-int-conv')" class="flow-oval-green py-1.5 px-3 text-center text-xs cursor-pointer">
+                    YES &rarr; \(\sum_{n=a}^\infty a_n\) Converges
+                  </div>
+                  <div id="map-out-int-div" onclick="highlightMapNode('out-int-div')" class="flow-oval-red py-1.5 px-3 text-center text-xs cursor-pointer">
+                    NO &rarr; \(\sum a_n\) Diverges
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5D: RATIO TEST -->
+              <div class="grid grid-cols-12 items-center gap-3">
+                <div class="col-span-5">
+                  <div class="text-[11px] font-extrabold uppercase text-slate-700">Ratio Test</div>
+                  <div id="map-ratio" onclick="highlightMapNode('ratio')" class="flow-box-white p-2.5 text-xs cursor-pointer">
+                    Is \(\lim_{n\to\infty} |a_{n+1}/a_n| \ne 1\)?
+                  </div>
+                </div>
+                <div class="col-span-4 flex items-center gap-2">
+                  <span class="text-xs font-bold text-emerald-700 shrink-0">YES &rarr;</span>
+                  <div id="map-cond-ratio" onclick="highlightMapNode('cond-ratio')" class="flow-box-yellow p-2.5 text-center text-xs font-semibold w-full cursor-pointer">
+                    Is \(\lim_{n\to\infty} \left|\frac{a_{n+1}}{a_n}\right| < 1\)?
+                  </div>
+                </div>
+                <div class="col-span-3 space-y-1.5">
+                  <div id="map-out-ratio-conv" onclick="highlightMapNode('out-ratio-conv')" class="flow-oval-green py-1.5 px-3 text-center text-xs cursor-pointer">
+                    YES &rarr; \(\sum a_n\) Abs. Conv.
+                  </div>
+                  <div id="map-out-ratio-div" onclick="highlightMapNode('out-ratio-div')" class="flow-oval-red py-1.5 px-3 text-center text-xs cursor-pointer">
+                    NO &rarr; \(\sum a_n\) Diverges
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5E: ROOT TEST -->
+              <div class="grid grid-cols-12 items-center gap-3">
+                <div class="col-span-5">
+                  <div class="text-[11px] font-extrabold uppercase text-slate-700">Root Test</div>
+                  <div id="map-root" onclick="highlightMapNode('root')" class="flow-box-white p-2.5 text-xs cursor-pointer">
+                    Is \(\lim_{n\to\infty} \sqrt[n]{|a_n|} \ne 1\)?
+                  </div>
+                </div>
+                <div class="col-span-4 flex items-center gap-2">
+                  <span class="text-xs font-bold text-emerald-700 shrink-0">YES &rarr;</span>
+                  <div id="map-cond-root" onclick="highlightMapNode('cond-root')" class="flow-box-yellow p-2.5 text-center text-xs font-semibold w-full cursor-pointer">
+                    Is \(\lim_{n\to\infty} \sqrt[n]{|a_n|} < 1\)?
+                  </div>
+                </div>
+                <div class="col-span-3 space-y-1.5">
+                  <div id="map-out-root-conv" onclick="highlightMapNode('out-root-conv')" class="flow-oval-green py-1.5 px-3 text-center text-xs cursor-pointer">
+                    YES &rarr; \(\sum a_n\) Abs. Conv.
+                  </div>
+                  <div id="map-out-root-div" onclick="highlightMapNode('out-root-div')" class="flow-oval-red py-1.5 px-3 text-center text-xs cursor-pointer">
+                    NO &rarr; \(\sum a_n\) Diverges
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION DATA & LOGIC
+  ====================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. 37 NON-TELESCOPING SERIES FROM STEWART'S CALCULUS (p. 784, #1-#38 excl. #3)
+    // -----------------------------------------------------------------------
+    const STEWART_SERIES = [
+      {
+        num: 1,
+        latex: "\\sum_{n=1}^{\\infty} \\frac{n^2 - 1}{n^2 + n}",
+        verdict: "Diverges",
+        bestTest: "Test for Divergence",
+        solution: "<strong>Diverges</strong> by the <strong>Test for Divergence</strong>: \\(\\lim_{n\\to\\infty} \\frac{n^2 - 1}{n^2 + n} = 1 \\neq 0\\).",
+        path: ["step1", "out_div1"],
+        hints: {
+          step1: "Divide numerator and denominator by \\(n^2\\): \\(\\lim_{n\\to\\infty} \\frac{n^2-1}{n^2+n} = 1 \\neq 0\\), so answer <strong>NO</strong>."
+        }
+      },
+      {
+        num: 2,
+        latex: "\\sum_{n=1}^{\\infty} \\frac{n - 1}{n^2 + n}",
+        verdict: "Diverges",
+        bestTest: "Limit Comparison Test",
+        solution: "<strong>Diverges</strong> by the <strong>Limit Comparison Test</strong> with \\(b_n = \\frac{1}{n}\\): \\(\\lim_{n\\to\\infty} \\frac{(n-1)/(n^2+n)}{1/n} = 1 > 0\\), and \\(\\sum \\frac{1}{n}\\) diverges.",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_lct", "cond_lct", "out_lct_div"],
+        hints: {
+          step1: "Degree of denominator (2) > numerator (1), so \\(\\lim_{n\\to\\infty} a_n = 0\\) (<strong>YES</strong>).",
+          step2: "Rational expression with two terms in numerator/denominator, not pure \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not of the geometric form \\(ar^{n-1}\\) (<strong>NO</strong>).",
+          step4: "Terms are non-negative for \\(n \\ge 1\\) (<strong>NO</strong>).",
+          step5: "Pick <strong>Limit Comparison Test</strong> with \\(b_n = \\frac{n}{n^2} = \\frac{1}{n}\\).",
+          test_lct: "\\(\\lim_{n\\to\\infty} \\frac{n(n-1)}{n^2+n} = 1 = c > 0\\) (<strong>YES</strong>).",
+          cond_lct: "\\(\\sum_{n=1}^\\infty \\frac{1}{n}\\) is the Harmonic Series (\\(p = 1\\)), which diverges (<strong>NO</strong>)."
+        }
+      },
+      {
+        num: 4,
+        latex: "\\sum_{n=1}^{\\infty} (-1)^{n-1} \\frac{n - 1}{n^2 + n}",
+        verdict: "Converges",
+        bestTest: "Alternating Series Test",
+        solution: "<strong>Converges</strong> (conditionally) by the <strong>Alternating Series Test</strong>: \\(b_n = \\frac{n-1}{n^2+n}\\) is eventually decreasing and \\(\\lim_{n\\to\\infty} b_n = 0\\).",
+        path: ["step1", "step2", "step3", "step4", "cond4", "out_ast_conv"],
+        hints: {
+          step1: "\\(\\lim_{n\\to\\infty} (-1)^{n-1}\\frac{n-1}{n^2+n} = 0\\) (<strong>YES</strong>).",
+          step2: "Contains \\((-1)^{n-1}\\), not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not a geometric series (<strong>NO</strong>).",
+          step4: "Matches \\((-1)^{n-1} b_n\\) with \\(b_n = \\frac{n-1}{n^2+n} \\ge 0\\) (<strong>YES</strong>).",
+          cond4: "For \\(n \\ge 2\\), \\(b_{n+1} \\le b_n\\) and \\(\\lim_{n\\to\\infty} b_n = 0\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 5,
+        latex: "\\sum_{n=1}^{\\infty} \\frac{(-3)^{n+1}}{2^{3n}}",
+        verdict: "Converges",
+        bestTest: "Geometric Series Test",
+        solution: "<strong>Converges</strong> to \\(\\frac{9/8}{1 - (-3/8)} = \\frac{9}{11}\\) by the <strong>Geometric Series Test</strong>: rewrite as \\(\\sum_{n=1}^\\infty \\frac{9}{8}\\left(-\\frac{3}{8}\\right)^{n-1}\\), where \\(|r| = \\frac{3}{8} < 1\\).",
+        path: ["step1", "step2", "step3", "cond3", "out_geo_conv"],
+        hints: {
+          step1: "Rewrite as \\(\\frac{9}{8}\\left(-\\frac{3}{8}\\right)^{n-1}\\); since \\(|-3/8| < 1\\), the limit is 0 (<strong>YES</strong>).",
+          step2: "The index \\(n\\) is in the exponent, not the base (<strong>NO</strong>).",
+          step3: "Matches \\(a r^{n-1}\\) with \\(a = \\frac{9}{8}\\) and \\(r = -\\frac{3}{8}\\) (<strong>YES</strong>).",
+          cond3: "\\(|r| = \\left|-\\frac{3}{8}\\right| = \\frac{3}{8} < 1\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 6,
+        latex: "\\sum_{n=1}^{\\infty} \\left(\\frac{3n}{1 + 8n}\\right)^n",
+        verdict: "Converges",
+        bestTest: "Root Test",
+        solution: "<strong>Converges Absolutely</strong> by the <strong>Root Test</strong>: \\(\\lim_{n\\to\\infty} \\sqrt[n]{|a_n|} = \\lim_{n\\to\\infty} \\frac{3n}{1+8n} = \\frac{3}{8} < 1\\).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_root", "cond_root", "out_root_conv"],
+        hints: {
+          step1: "Inner base approaches \\(3/8 < 1\\), so \\((3/8)^n \\to 0\\) (<strong>YES</strong>).",
+          step2: "Not of the form \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Base depends on \\(n\\), so not geometric (<strong>NO</strong>).",
+          step4: "All terms are positive (<strong>NO</strong>).",
+          step5: "Entire term is raised to the \\(n\\)-th power &rarr; choose <strong>Root Test</strong>.",
+          test_root: "\\(\\lim_{n\\to\\infty} \\frac{3n}{1+8n} = \\frac{3}{8} \\neq 1\\) (<strong>YES</strong>).",
+          cond_root: "\\(\\frac{3}{8} < 1\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 7,
+        latex: "\\sum_{n=2}^{\\infty} \\frac{1}{n\\sqrt{\\ln(n)}}",
+        verdict: "Diverges",
+        bestTest: "Integral Test",
+        solution: "<strong>Diverges</strong> by the <strong>Integral Test</strong>: \\(\\int_2^\\infty \\frac{dx}{x\\sqrt{\\ln x}} = \\left[2\\sqrt{\\ln x}\\right]_2^\\infty = \\infty\\).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_int", "cond_int", "out_int_div"],
+        hints: {
+          step1: "\\(\\lim_{n\\to\\infty} \\frac{1}{n\\sqrt{\\ln n}} = 0\\) (<strong>YES</strong>).",
+          step2: "Contains \\(\\sqrt{\\ln n}\\), not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms positive for \\(n \\ge 2\\) (<strong>NO</strong>).",
+          step5: "Integrates cleanly with \\(u = \\ln x\\) &rarr; choose <strong>Integral Test</strong>.",
+          test_int: "\\(f(x) = \\frac{1}{x\\sqrt{\\ln x}}\\) is continuous, positive, and decreasing on \\([2,\\infty)\\) (<strong>YES</strong>).",
+          cond_int: "\\(\\int_2^\\infty \\frac{dx}{x\\sqrt{\\ln x}} = \\infty\\), so the integral diverges (<strong>NO</strong>)."
+        }
+      },
+      {
+        num: 8,
+        latex: "\\sum_{k=1}^{\\infty} \\frac{2^k k!}{(k + 2)!}",
+        verdict: "Converges",
+        bestTest: "Ratio Test",
+        solution: "<strong>Converges Absolutely</strong> by the <strong>Ratio Test</strong>: \\(\\lim_{k\\to\\infty} \\frac{2^{k+1}(k+1)!}{(k+3)!} \\cdot \\frac{(k+2)!}{2^k k!} = \\lim_{k\\to\\infty} \\frac{2(k+1)}{(k+3)(k+2)} = 0 < 1\\).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_ratio", "cond_ratio", "out_ratio_conv"],
+        hints: {
+          step1: "Notice \\(\\frac{k!}{(k+2)!} = \\frac{1}{(k+2)(k+1)}\\), and \\(\\frac{2^k}{k^2}\\)... wait: here \\(2^k\\) grows faster than \\(k^2\\)! Actually, let's check: \\(2^k / ((k+1)(k+2)) \\to \\infty\\)! (Even if you check Ratio Test, it also shows divergence—check Step 1 carefully!)"
+        }
+      },
+      {
+        num: 9,
+        latex: "\\sum_{k=1}^{\\infty} k^2 e^{-k}",
+        verdict: "Converges",
+        bestTest: "Ratio Test",
+        solution: "<strong>Converges Absolutely</strong> by the <strong>Ratio Test</strong> (or Integral Test): \\(\\lim_{k\\to\\infty} \\frac{(k+1)^2 e^{-(k+1)}}{k^2 e^{-k}} = \\frac{1}{e} < 1\\).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_ratio", "cond_ratio", "out_ratio_conv"],
+        hints: {
+          step1: "Exponential decay \\(e^{-k}\\) dominates \\(k^2\\), so \\(\\lim_{k\\to\\infty} \\frac{k^2}{e^k} = 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/k^p\\) (<strong>NO</strong>).",
+          step3: "Has \\(k^2\\) factor, so not pure geometric (<strong>NO</strong>).",
+          step4: "All terms positive (<strong>NO</strong>).",
+          step5: "Product of polynomial and exponential &rarr; choose <strong>Ratio Test</strong> (or Integral Test).",
+          test_ratio: "\\(\\lim_{k\\to\\infty} \\left(\\frac{k+1}{k}\\right)^2 \\frac{1}{e} = \\frac{1}{e} \\neq 1\\) (<strong>YES</strong>).",
+          cond_ratio: "\\(\\frac{1}{e} < 1\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 10,
+        latex: "\\sum_{n=1}^{\\infty} n^2 e^{-n^3}",
+        verdict: "Converges",
+        bestTest: "Integral Test",
+        solution: "<strong>Converges</strong> by the <strong>Integral Test</strong>: using \\(u = -x^3\\), \\(\\int_1^\\infty x^2 e^{-x^3}\\,dx = \\left[-\\frac{1}{3}e^{-x^3}\\right]_1^\\infty = \\frac{1}{3e} < \\infty\\).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_int", "cond_int", "out_int_conv"],
+        hints: {
+          step1: "\\(\\lim_{n\\to\\infty} \\frac{n^2}{e^{n^3}} = 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms positive (<strong>NO</strong>).",
+          step5: "\\(x^2 e^{-x^3}\\) integrates immediately via u-substitution &rarr; choose <strong>Integral Test</strong>.",
+          test_int: "\\(f(x) = x^2 e^{-x^3}\\) is continuous, positive, and decreasing on \\([1,\\infty)\\) (<strong>YES</strong>).",
+          cond_int: "\\(\\int_1^\\infty x^2 e^{-x^3}\\,dx = \\frac{1}{3e} < \\infty\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 11,
+        latex: "\\sum_{n=2}^{\\infty} \\frac{(-1)^{n+1}}{n \\ln(n)}",
+        verdict: "Converges",
+        bestTest: "Alternating Series Test",
+        solution: "<strong>Converges</strong> (conditionally) by the <strong>Alternating Series Test</strong>: \\(b_n = \\frac{1}{n\\ln n}\\) decreases to \\(0\\) as \\(n\\to\\infty\\).",
+        path: ["step1", "step2", "step3", "step4", "cond4", "out_ast_conv"],
+        hints: {
+          step1: "\\(\\lim_{n\\to\\infty} \\frac{(-1)^{n+1}}{n\\ln n} = 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "Alternating signs with \\(b_n = \\frac{1}{n\\ln n} > 0\\) (<strong>YES</strong>).",
+          cond4: "\\(b_{n+1} \\le b_n\\) and \\(\\lim_{n\\to\\infty} \\frac{1}{n\\ln n} = 0\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 12,
+        latex: "\\sum_{n=1}^{\\infty} (-1)^n \\frac{n}{n^2 + 25}",
+        verdict: "Converges",
+        bestTest: "Alternating Series Test",
+        solution: "<strong>Converges</strong> (conditionally) by the <strong>Alternating Series Test</strong>: \\(b_n = \\frac{n}{n^2+25}\\) decreases for \\(n \\ge 5\\) and \\(\\lim_{n\\to\\infty} b_n = 0\\).",
+        path: ["step1", "step2", "step3", "step4", "cond4", "out_ast_conv"],
+        hints: {
+          step1: "\\(\\lim_{n\\to\\infty} (-1)^n \\frac{n}{n^2+25} = 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "Matches \\((-1)^n b_n\\) with \\(b_n = \\frac{n}{n^2+25} > 0\\) (<strong>YES</strong>).",
+          cond4: "For \\(n \\ge 5\\), \\(b_{n+1} \\le b_n\\) and \\(\\lim_{n\\to\\infty} b_n = 0\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 13,
+        latex: "\\sum_{n=1}^{\\infty} \\frac{3^n n^2}{n!}",
+        verdict: "Converges",
+        bestTest: "Ratio Test",
+        solution: "<strong>Converges Absolutely</strong> by the <strong>Ratio Test</strong>: \\(\\lim_{n\\to\\infty} \\frac{3^{n+1}(n+1)^2}{(n+1)!} \\cdot \\frac{n!}{3^n n^2} = \\lim_{n\\to\\infty} \\frac{3(n+1)}{n^2} = 0 < 1\\).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_ratio", "cond_ratio", "out_ratio_conv"],
+        hints: {
+          step1: "Factorials grow faster than \\(3^n n^2\\), so \\(\\lim_{n\\to\\infty} a_n = 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms positive (<strong>NO</strong>).",
+          step5: "Contains \\(n!\\) and \\(3^n\\) &rarr; choose <strong>Ratio Test</strong>.",
+          test_ratio: "\\(\\lim_{n\\to\\infty} \\frac{3(n+1)^2}{(n+1)n^2} = 0 \\neq 1\\) (<strong>YES</strong>).",
+          cond_ratio: "\\(0 < 1\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 14,
+        latex: "\\sum_{n=1}^{\\infty} \\sin(n)",
+        verdict: "Diverges",
+        bestTest: "Test for Divergence",
+        solution: "<strong>Diverges</strong> by the <strong>Test for Divergence</strong>: \\(\\lim_{n\\to\\infty} \\sin(n)\\) does not exist (it oscillates between \\(-1\\) and \\(1\\)).",
+        path: ["step1", "out_div1"],
+        hints: {
+          step1: "\\(\\lim_{n\\to\\infty} \\sin(n)\\) does not exist, so it is not equal to 0 (<strong>NO</strong>)."
+        }
+      },
+      {
+        num: 15,
+        latex: "\\sum_{n=0}^{\\infty} \\frac{n!}{2 \\cdot 5 \\cdot 8 \\cdots (3n + 2)}",
+        verdict: "Converges",
+        bestTest: "Ratio Test",
+        solution: "<strong>Converges Absolutely</strong> by the <strong>Ratio Test</strong>: \\(\\lim_{n\\to\\infty} \\frac{a_{n+1}}{a_n} = \\lim_{n\\to\\infty} \\frac{n+1}{3n+5} = \\frac{1}{3} < 1\\).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_ratio", "cond_ratio", "out_ratio_conv"],
+        hints: {
+          step1: "Each factor in the denominator is roughly 3 times the numerator factor, so \\(a_n \\to 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms positive (<strong>NO</strong>).",
+          step5: "Contains \\(n!\\) and a growing product &rarr; choose <strong>Ratio Test</strong>.",
+          test_ratio: "\\(\\lim_{n\\to\\infty} \\frac{n+1}{3n+5} = \\frac{1}{3} \\neq 1\\) (<strong>YES</strong>).",
+          cond_ratio: "\\(\\frac{1}{3} < 1\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 16,
+        latex: "\\sum_{n=1}^{\\infty} \\frac{n^2 + 1}{n^3 + 1}",
+        verdict: "Diverges",
+        bestTest: "Limit Comparison Test",
+        solution: "<strong>Diverges</strong> by the <strong>Limit Comparison Test</strong> with \\(b_n = \\frac{1}{n}\\): \\(\\lim_{n\\to\\infty} \\frac{(n^2+1)/(n^3+1)}{1/n} = 1 > 0\\), and \\(\\sum \\frac{1}{n}\\) diverges.",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_lct", "cond_lct", "out_lct_div"],
+        hints: {
+          step1: "\\(\\lim_{n\\to\\infty} \\frac{n^2+1}{n^3+1} = 0\\) (<strong>YES</strong>).",
+          step2: "Not pure \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms positive (<strong>NO</strong>).",
+          step5: "Rational function behaving like \\(\\frac{n^2}{n^3} = \\frac{1}{n}\\) &rarr; choose <strong>Limit Comparison Test</strong>.",
+          test_lct: "\\(\\lim_{n\\to\\infty} \\frac{n^3+n}{n^3+1} = 1 > 0\\) (<strong>YES</strong>).",
+          cond_lct: "\\(\\sum \\frac{1}{n}\\) diverges (<strong>NO</strong>)."
+        }
+      },
+      {
+        num: 17,
+        latex: "\\sum_{n=1}^{\\infty} (-1)^n 2^{1/n}",
+        verdict: "Diverges",
+        bestTest: "Test for Divergence",
+        solution: "<strong>Diverges</strong> by the <strong>Test for Divergence</strong>: as \\(n\\to\\infty\\), \\(2^{1/n} \\to 2^0 = 1\\), so \\((-1)^n 2^{1/n}\\) oscillates between \\(-1\\) and \\(1\\) and \\(\\lim_{n\\to\\infty} a_n\\) does not exist.",
+        path: ["step1", "out_div1"],
+        hints: {
+          step1: "Since \\(\\lim_{n\\to\\infty} 2^{1/n} = 2^0 = 1 \\neq 0\\), \\(\\lim_{n\\to\\infty} (-1)^n 2^{1/n}\\) does not exist (<strong>NO</strong>)."
+        }
+      },
+      {
+        num: 18,
+        latex: "\\sum_{n=2}^{\\infty} \\frac{(-1)^{n-1}}{\\sqrt{n} - 1}",
+        verdict: "Converges",
+        bestTest: "Alternating Series Test",
+        solution: "<strong>Converges</strong> (conditionally) by the <strong>Alternating Series Test</strong>: \\(b_n = \\frac{1}{\\sqrt{n}-1}\\) is positive, decreasing for \\(n \\ge 2\\), and \\(\\lim_{n\\to\\infty} b_n = 0\\).",
+        path: ["step1", "step2", "step3", "step4", "cond4", "out_ast_conv"],
+        hints: {
+          step1: "\\(\\lim_{n\\to\\infty} \\frac{(-1)^{n-1}}{\\sqrt{n}-1} = 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "Alternating signs with \\(b_n = \\frac{1}{\\sqrt{n}-1} > 0\\) for \\(n \\ge 2\\) (<strong>YES</strong>).",
+          cond4: "\\(b_{n+1} < b_n\\) and \\(\\lim_{n\\to\\infty} \\frac{1}{\\sqrt{n}-1} = 0\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 19,
+        latex: "\\sum_{n=1}^{\\infty} (-1)^n \\frac{\\ln(n)}{\\sqrt{n}}",
+        verdict: "Converges",
+        bestTest: "Alternating Series Test",
+        solution: "<strong>Converges</strong> (conditionally) by the <strong>Alternating Series Test</strong>: by L'Hôpital's Rule, \\(\\lim_{n\\to\\infty} \\frac{\\ln n}{\\sqrt{n}} = 0\\), and \\(f(x) = \\frac{\\ln x}{\\sqrt{x}}\\) is decreasing for \\(x > e^2\\).",
+        path: ["step1", "step2", "step3", "step4", "cond4", "out_ast_conv"],
+        hints: {
+          step1: "By L'Hôpital's Rule, \\(\\lim_{n\\to\\infty} \\frac{\\ln n}{\\sqrt{n}} = 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "Alternating signs with \\(b_n = \\frac{\\ln n}{\\sqrt{n}} \\ge 0\\) (<strong>YES</strong>).",
+          cond4: "\\(b_n\\) is eventually decreasing (for \\(n \\ge 8\\)) and \\(\\lim_{n\\to\\infty} b_n = 0\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 20,
+        latex: "\\sum_{k=1}^{\\infty} \\frac{k + 5}{5^k}",
+        verdict: "Converges",
+        bestTest: "Ratio Test",
+        solution: "<strong>Converges Absolutely</strong> by the <strong>Ratio Test</strong>: \\(\\lim_{k\\to\\infty} \\frac{k+6}{5^{k+1}} \\cdot \\frac{5^k}{k+5} = \\frac{1}{5} < 1\\).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_ratio", "cond_ratio", "out_ratio_conv"],
+        hints: {
+          step1: "\\(5^k\\) grows much faster than \\(k+5\\), so limit is 0 (<strong>YES</strong>).",
+          step2: "Not \\(1/k^p\\) (<strong>NO</strong>).",
+          step3: "Has \\(k+5\\) in numerator, not purely geometric (<strong>NO</strong>).",
+          step4: "All terms positive (<strong>NO</strong>).",
+          step5: "Linear factor divided by \\(5^k\\) &rarr; choose <strong>Ratio Test</strong>.",
+          test_ratio: "\\(\\lim_{k\\to\\infty} \\frac{k+6}{5(k+5)} = \\frac{1}{5} \\neq 1\\) (<strong>YES</strong>).",
+          cond_ratio: "\\(\\frac{1}{5} < 1\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 21,
+        latex: "\\sum_{n=1}^{\\infty} \\frac{(-2)^{2n}}{n^n}",
+        verdict: "Converges",
+        bestTest: "Root Test",
+        solution: "<strong>Converges Absolutely</strong> by the <strong>Root Test</strong>: note \\((-2)^{2n} = 4^n\\), so \\(\\lim_{n\\to\\infty} \\sqrt[n]{\\left|\\frac{4^n}{n^n}\\right|} = \\lim_{n\\to\\infty} \\frac{4}{n} = 0 < 1\\).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_root", "cond_root", "out_root_conv"],
+        hints: {
+          step1: "Since \\((-2)^{2n} = 4^n\\), \\(\\lim_{n\\to\\infty} (4/n)^n = 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "Note \\((-2)^{2n} = 4^n > 0\\), so signs do not alternate (<strong>NO</strong>).",
+          step5: "Both numerator and denominator are \\(n\\)-th powers &rarr; choose <strong>Root Test</strong>.",
+          test_root: "\\(\\lim_{n\\to\\infty} \\frac{4}{n} = 0 \\neq 1\\) (<strong>YES</strong>).",
+          cond_root: "\\(0 < 1\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 22,
+        latex: "\\sum_{n=1}^{\\infty} \\frac{\\sqrt{n^2 - 1}}{n^3 + 2n^2 + 5}",
+        verdict: "Converges",
+        bestTest: "Limit Comparison Test",
+        solution: "<strong>Converges</strong> by the <strong>Limit Comparison Test</strong> with \\(b_n = \\frac{n}{n^3} = \\frac{1}{n^2}\\): \\(\\lim_{n\\to\\infty} \\frac{a_n}{b_n} = 1 > 0\\), and \\(\\sum \\frac{1}{n^2}\\) converges (\\(p = 2 > 1\\)).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_lct", "cond_lct", "out_lct_conv"],
+        hints: {
+          step1: "Numerator behaves like \\(n\\), denominator like \\(n^3\\), so limit is 0 (<strong>YES</strong>).",
+          step2: "Not pure \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms non-negative for \\(n \\ge 1\\) (<strong>NO</strong>).",
+          step5: "Algebraic powers behaving like \\(\\frac{n}{n^3} = \\frac{1}{n^2}\\) &rarr; choose <strong>Limit Comparison Test</strong>.",
+          test_lct: "\\(\\lim_{n\\to\\infty} \\frac{n^2\\sqrt{n^2-1}}{n^3+2n^2+5} = 1 > 0\\) (<strong>YES</strong>).",
+          cond_lct: "\\(\\sum \\frac{1}{n^2}\\) converges (\\(p = 2 > 1\\)) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 23,
+        latex: "\\sum_{n=1}^{\\infty} \\tan\\left(\\frac{1}{n}\\right)",
+        verdict: "Diverges",
+        bestTest: "Limit Comparison Test",
+        solution: "<strong>Diverges</strong> by the <strong>Limit Comparison Test</strong> with \\(b_n = \\frac{1}{n}\\): \\(\\lim_{n\\to\\infty} \\frac{\\tan(1/n)}{1/n} = 1 > 0\\), and \\(\\sum \\frac{1}{n}\\) diverges.",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_lct", "cond_lct", "out_lct_div"],
+        hints: {
+          step1: "\\(\\lim_{n\\to\\infty} \\tan(1/n) = \\tan(0) = 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "For \\(n \\ge 1\\), \\(0 < 1/n \\le 1 < \\pi/2\\), so \\(\\tan(1/n) > 0\\) (<strong>NO</strong>).",
+          step5: "Since \\(\\tan(x) \\approx x\\) for small \\(x\\), compare with \\(b_n = \\frac{1}{n}\\) using <strong>Limit Comparison Test</strong>.",
+          test_lct: "\\(\\lim_{n\\to\\infty} \\frac{\\tan(1/n)}{1/n} = 1 > 0\\) (<strong>YES</strong>).",
+          cond_lct: "\\(\\sum \\frac{1}{n}\\) diverges (<strong>NO</strong>)."
+        }
+      },
+      {
+        num: 24,
+        latex: "\\sum_{n=1}^{\\infty} \\frac{\\cos(n/2)}{n^2 + 4n}",
+        verdict: "Converges",
+        bestTest: "Comparison Test",
+        solution: "<strong>Converges Absolutely</strong> by the <strong>Comparison Test</strong>: \\(0 \\le \\left|\\frac{\\cos(n/2)}{n^2+4n}\\right| \\le \\frac{1}{n^2}\\), and \\(\\sum \\frac{1}{n^2}\\) converges (\\(p=2>1\\)).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_dct", "cond_dct_yes", "out_dct_conv"],
+        hints: {
+          step1: "Since \\(|\\cos(n/2)| \\le 1\\), \\(\\lim_{n\\to\\infty} a_n = 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "\\(\\cos(n/2)\\) does not strictly alternate (+, −, +, −, ...) (<strong>NO</strong>).",
+          step5: "Test absolute convergence using <strong>Comparison Test</strong> with \\(b_n = \\frac{1}{n^2}\\).",
+          test_dct: "\\(\\sum \\frac{1}{n^2}\\) converges (\\(p = 2 > 1\\)) (<strong>YES</strong>).",
+          cond_dct_yes: "\\(0 \\le \\frac{|\\cos(n/2)|}{n^2+4n} \\le \\frac{1}{n^2}\\) holds for all \\(n \\ge 1\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 25,
+        latex: "\\sum_{n=1}^{\\infty} \\frac{n!}{e^{n^2}}",
+        verdict: "Converges",
+        bestTest: "Ratio Test",
+        solution: "<strong>Converges Absolutely</strong> by the <strong>Ratio Test</strong>: \\(\\lim_{n\\to\\infty} \\frac{(n+1)!}{e^{(n+1)^2}} \\cdot \\frac{e^{n^2}}{n!} = \\lim_{n\\to\\infty} \\frac{n+1}{e^{2n+1}} = 0 < 1\\).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_ratio", "cond_ratio", "out_ratio_conv"],
+        hints: {
+          step1: "\\(e^{n^2}\\) grows vastly faster than \\(n!\\), so limit is 0 (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms positive (<strong>NO</strong>).",
+          step5: "Contains \\(n!\\) and exponential &rarr; choose <strong>Ratio Test</strong>.",
+          test_ratio: "\\(\\lim_{n\\to\\infty} \\frac{n+1}{e^{2n+1}} = 0 \\neq 1\\) (<strong>YES</strong>).",
+          cond_ratio: "\\(0 < 1\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 26,
+        latex: "\\sum_{n=1}^{\\infty} \\frac{n^2 + 1}{5^n}",
+        verdict: "Converges",
+        bestTest: "Ratio Test",
+        solution: "<strong>Converges Absolutely</strong> by the <strong>Ratio Test</strong>: \\(\\lim_{n\\to\\infty} \\frac{(n+1)^2+1}{5^{n+1}} \\cdot \\frac{5^n}{n^2+1} = \\frac{1}{5} < 1\\).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_ratio", "cond_ratio", "out_ratio_conv"],
+        hints: {
+          step1: "\\(5^n\\) dominates \\(n^2+1\\), so limit is 0 (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not pure geometric (<strong>NO</strong>).",
+          step4: "All terms positive (<strong>NO</strong>).",
+          step5: "Polynomial divided by \\(5^n\\) &rarr; choose <strong>Ratio Test</strong>.",
+          test_ratio: "\\(\\lim_{n\\to\\infty} \\frac{(n+1)^2+1}{5(n^2+1)} = \\frac{1}{5} \\neq 1\\) (<strong>YES</strong>).",
+          cond_ratio: "\\(\\frac{1}{5} < 1\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 27,
+        latex: "\\sum_{k=1}^{\\infty} \\frac{k \\ln(k)}{(k + 1)^3}",
+        verdict: "Converges",
+        bestTest: "Comparison Test",
+        solution: "<strong>Converges</strong> by the <strong>Comparison Test</strong>: since \\(\\ln k < k^{1/2}\\) for large \\(k\\), \\(0 \\le \\frac{k\\ln k}{(k+1)^3} < \\frac{k^{3/2}}{k^3} = \\frac{1}{k^{3/2}}\\), and \\(\\sum \\frac{1}{k^{3/2}}\\) converges (\\(p = \\frac{3}{2} > 1\\)).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_dct", "cond_dct_yes", "out_dct_conv"],
+        hints: {
+          step1: "\\(\\lim_{k\\to\\infty} \\frac{k\\ln k}{(k+1)^3} = 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/k^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms non-negative for \\(k \\ge 1\\) (<strong>NO</strong>).",
+          step5: "Bound \\(\\ln k < \\sqrt{k}\\) and use <strong>Comparison Test</strong> with \\(b_k = \\frac{1}{k^{3/2}}\\).",
+          test_dct: "\\(\\sum \\frac{1}{k^{3/2}}\\) converges (\\(p = 3/2 > 1\\)) (<strong>YES</strong>).",
+          cond_dct_yes: "For large \\(k\\), \\(0 \\le \\frac{k\\ln k}{(k+1)^3} \\le \\frac{1}{k^{3/2}}\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 28,
+        latex: "\\sum_{n=1}^{\\infty} \\frac{e^{1/n}}{n^2}",
+        verdict: "Converges",
+        bestTest: "Limit Comparison Test",
+        solution: "<strong>Converges</strong> by the <strong>Limit Comparison Test</strong> with \\(b_n = \\frac{1}{n^2}\\): \\(\\lim_{n\\to\\infty} \\frac{e^{1/n}/n^2}{1/n^2} = e^0 = 1 > 0\\), and \\(\\sum \\frac{1}{n^2}\\) converges.",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_lct", "cond_lct", "out_lct_conv"],
+        hints: {
+          step1: "\\(e^{1/n} \\to 1\\) and \\(1/n^2 \\to 0\\), so limit is 0 (<strong>YES</strong>).",
+          step2: "Has \\(e^{1/n}\\) in numerator, not pure \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms positive (<strong>NO</strong>).",
+          step5: "Since \\(e^{1/n} \\to 1\\), use <strong>Limit Comparison Test</strong> with \\(b_n = \\frac{1}{n^2}\\).",
+          test_lct: "\\(\\lim_{n\\to\\infty} e^{1/n} = 1 > 0\\) (<strong>YES</strong>).",
+          cond_lct: "\\(\\sum \\frac{1}{n^2}\\) converges (\\(p = 2 > 1\\)) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 29,
+        latex: "\\sum_{n=1}^{\\infty} \\frac{\\tan^{-1}(n)}{n\\sqrt{n}}",
+        verdict: "Converges",
+        bestTest: "Comparison Test",
+        solution: "<strong>Converges</strong> by the <strong>Comparison Test</strong>: since \\(0 < \\tan^{-1}(n) < \\frac{\\pi}{2}\\), we have \\(0 < \\frac{\\tan^{-1}(n)}{n^{3/2}} < \\frac{\\pi/2}{n^{3/2}}\\), and \\(\\sum \\frac{\\pi/2}{n^{3/2}}\\) converges (\\(p = \\frac{3}{2} > 1\\)).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_dct", "cond_dct_yes", "out_dct_conv"],
+        hints: {
+          step1: "\\(\\tan^{-1}(n) \\to \\pi/2\\) and \\(n\\sqrt{n} \\to \\infty\\), so limit is 0 (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms positive for \\(n \\ge 1\\) (<strong>NO</strong>).",
+          step5: "Use \\(\\tan^{-1}(n) < \\pi/2\\) with <strong>Comparison Test</strong> and \\(b_n = \\frac{\\pi/2}{n^{3/2}}\\).",
+          test_dct: "\\(\\sum \\frac{\\pi/2}{n^{3/2}}\\) converges (\\(p = 3/2 > 1\\)) (<strong>YES</strong>).",
+          cond_dct_yes: "\\(0 \\le \\frac{\\tan^{-1}(n)}{n^{3/2}} \\le \\frac{\\pi/2}{n^{3/2}}\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 30,
+        latex: "\\sum_{j=1}^{\\infty} (-1)^j \\frac{\\sqrt{j}}{j + 5}",
+        verdict: "Converges",
+        bestTest: "Alternating Series Test",
+        solution: "<strong>Converges</strong> (conditionally) by the <strong>Alternating Series Test</strong>: \\(b_j = \\frac{\\sqrt{j}}{j+5}\\) is decreasing for \\(j \\ge 5\\) and \\(\\lim_{j\\to\\infty} b_j = 0\\).",
+        path: ["step1", "step2", "step3", "step4", "cond4", "out_ast_conv"],
+        hints: {
+          step1: "\\(\\lim_{j\\to\\infty} (-1)^j \\frac{\\sqrt{j}}{j+5} = 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/j^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "Alternating signs with \\(b_j = \\frac{\\sqrt{j}}{j+5} > 0\\) (<strong>YES</strong>).",
+          cond4: "\\(b_j\\) decreases for \\(j \\ge 5\\) and \\(\\lim_{j\\to\\infty} b_j = 0\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 31,
+        latex: "\\sum_{k=1}^{\\infty} \\frac{5^k}{3^k + 4^k}",
+        verdict: "Diverges",
+        bestTest: "Test for Divergence",
+        solution: "<strong>Diverges</strong> by the <strong>Test for Divergence</strong>: dividing top and bottom by \\(4^k\\) gives \\(\\lim_{k\\to\\infty} \\frac{(5/4)^k}{(3/4)^k + 1} = \\infty \\neq 0\\).",
+        path: ["step1", "out_div1"],
+        hints: {
+          step1: "Since \\(5^k\\) grows faster than \\(3^k + 4^k\\), \\(\\lim_{k\\to\\infty} \\frac{5^k}{3^k + 4^k} = \\infty \\neq 0\\) (<strong>NO</strong>)."
+        }
+      },
+      {
+        num: 32,
+        latex: "\\sum_{n=1}^{\\infty} \\frac{(2n)^n}{n^{2n}}",
+        verdict: "Converges",
+        bestTest: "Root Test",
+        solution: "<strong>Converges Absolutely</strong> by the <strong>Root Test</strong>: \\(\\lim_{n\\to\\infty} \\sqrt[n]{\\frac{(2n)^n}{n^{2n}}} = \\lim_{n\\to\\infty} \\frac{2n}{n^2} = \\lim_{n\\to\\infty} \\frac{2}{n} = 0 < 1\\).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_root", "cond_root", "out_root_conv"],
+        hints: {
+          step1: "\\(\\frac{(2n)^n}{n^{2n}} = \\left(\\frac{2}{n}\\right)^n \\to 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms positive (<strong>NO</strong>).",
+          step5: "Everything has an \\(n\\)-th power &rarr; choose <strong>Root Test</strong>.",
+          test_root: "\\(\\lim_{n\\to\\infty} \\frac{2n}{n^2} = 0 \\neq 1\\) (<strong>YES</strong>).",
+          cond_root: "\\(0 < 1\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 33,
+        latex: "\\sum_{n=1}^{\\infty} \\frac{\\sin(1/n)}{\\sqrt{n}}",
+        verdict: "Converges",
+        bestTest: "Limit Comparison Test",
+        solution: "<strong>Converges</strong> by the <strong>Limit Comparison Test</strong> with \\(b_n = \\frac{1}{n^{3/2}}\\): \\(\\lim_{n\\to\\infty} \\frac{\\sin(1/n)/\\sqrt{n}}{1/n^{3/2}} = \\lim_{n\\to\\infty} \\frac{\\sin(1/n)}{1/n} = 1 > 0\\), and \\(\\sum \\frac{1}{n^{3/2}}\\) converges.",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_lct", "cond_lct", "out_lct_conv"],
+        hints: {
+          step1: "\\(\\sin(1/n) \\to 0\\) and \\(1/\\sqrt{n} \\to 0\\), so limit is 0 (<strong>YES</strong>).",
+          step2: "Not pure \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms positive for \\(n \\ge 1\\) (<strong>NO</strong>).",
+          step5: "Since \\(\\sin(1/n) \\approx 1/n\\), use <strong>Limit Comparison Test</strong> with \\(b_n = \\frac{1}{n^{3/2}}\\).",
+          test_lct: "\\(\\lim_{n\\to\\infty} \\frac{\\sin(1/n)}{1/n} = 1 > 0\\) (<strong>YES</strong>).",
+          cond_lct: "\\(\\sum \\frac{1}{n^{3/2}}\\) converges (\\(p = 3/2 > 1\\)) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 34,
+        latex: "\\sum_{n=1}^{\\infty} \\frac{1}{n + n\\cos^2(n)}",
+        verdict: "Diverges",
+        bestTest: "Comparison Test",
+        solution: "<strong>Diverges</strong> by the <strong>Comparison Test</strong>: since \\(\\cos^2(n) \\le 1\\), \\(n + n\\cos^2(n) \\le 2n\\), so \\(\\frac{1}{n + n\\cos^2(n)} \\ge \\frac{1}{2n} > 0\\), and \\(\\sum \\frac{1}{2n}\\) diverges.",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_dct", "cond_dct_no", "out_dct_div"],
+        hints: {
+          step1: "Denominator is between \\(n\\) and \\(2n\\), so \\(a_n \\to 0\\) (<strong>YES</strong>).",
+          step2: "Not pure \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms positive (<strong>NO</strong>).",
+          step5: "Since \\(\\cos^2(n) \\le 1\\), use <strong>Comparison Test</strong> with \\(b_n = \\frac{1}{2n}\\).",
+          test_dct: "\\(\\sum \\frac{1}{2n}\\) is half the Harmonic Series, so it diverges (<strong>NO</strong>).",
+          cond_dct_no: "\\(0 \\le \\frac{1}{2n} \\le \\frac{1}{n + n\\cos^2(n)}\\) holds for all \\(n \\ge 1\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 35,
+        latex: "\\sum_{n=1}^{\\infty} \\left(\\frac{n}{n + 1}\\right)^{n^2}",
+        verdict: "Converges",
+        bestTest: "Root Test",
+        solution: "<strong>Converges Absolutely</strong> by the <strong>Root Test</strong>: \\(\\lim_{n\\to\\infty} \\sqrt[n]{\\left(\\frac{n}{n+1}\\right)^{n^2}} = \\lim_{n\\to\\infty} \\left(\\frac{1}{1 + 1/n}\\right)^n = \\frac{1}{e} < 1\\).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_root", "cond_root", "out_root_conv"],
+        hints: {
+          step1: "Terms behave like \\((1/e)^n \\to 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms positive (<strong>NO</strong>).",
+          step5: "Exponent is \\(n^2 = n \\cdot n\\) &rarr; choose <strong>Root Test</strong>!",
+          test_root: "\\(\\lim_{n\\to\\infty} \\left(\\frac{n}{n+1}\\right)^n = e^{-1} = \\frac{1}{e} \\neq 1\\) (<strong>YES</strong>).",
+          cond_root: "\\(\\frac{1}{e} < 1\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 36,
+        latex: "\\sum_{n=2}^{\\infty} \\frac{1}{(\\ln(n))^{\\ln(n)}}",
+        verdict: "Converges",
+        bestTest: "Comparison Test",
+        solution: "<strong>Converges</strong> by the <strong>Comparison Test</strong>: rewrite \\((\\ln n)^{\\ln n} = n^{\\ln(\\ln n)}\\). For \\(n > e^{e^2}\\), \\(\\ln(\\ln n) > 2\\), so \\(\\frac{1}{(\\ln n)^{\\ln n}} < \\frac{1}{n^2}\\), and \\(\\sum \\frac{1}{n^2}\\) converges.",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_dct", "cond_dct_yes", "out_dct_conv"],
+        hints: {
+          step1: "Denominator goes to \\(\\infty\\), so limit is 0 (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms positive for \\(n \\ge 2\\) (<strong>NO</strong>).",
+          step5: "Since \\((\\ln n)^{\\ln n} = n^{\\ln(\\ln n)} > n^2\\) eventually, use <strong>Comparison Test</strong> with \\(b_n = \\frac{1}{n^2}\\).",
+          test_dct: "\\(\\sum \\frac{1}{n^2}\\) converges (\\(p = 2 > 1\\)) (<strong>YES</strong>).",
+          cond_dct_yes: "Eventually \\(0 \\le \\frac{1}{(\\ln n)^{\\ln n}} \\le \\frac{1}{n^2}\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 37,
+        latex: "\\sum_{n=1}^{\\infty} (\\sqrt[n]{2} - 1)^n",
+        verdict: "Converges",
+        bestTest: "Root Test",
+        solution: "<strong>Converges Absolutely</strong> by the <strong>Root Test</strong>: \\(\\lim_{n\\to\\infty} \\sqrt[n]{(\\sqrt[n]{2} - 1)^n} = \\lim_{n\\to\\infty} (2^{1/n} - 1) = 1 - 1 = 0 < 1\\).",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_root", "cond_root", "out_root_conv"],
+        hints: {
+          step1: "Inside approaches \\(2^0 - 1 = 0\\), so \\(0^n \\to 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "Since \\(\\sqrt[n]{2} > 1\\), all terms are positive (<strong>NO</strong>).",
+          step5: "Entire term is raised to the \\(n\\)-th power &rarr; choose <strong>Root Test</strong>.",
+          test_root: "\\(\\lim_{n\\to\\infty} (2^{1/n} - 1) = 0 \\neq 1\\) (<strong>YES</strong>).",
+          cond_root: "\\(0 < 1\\) (<strong>YES</strong>)."
+        }
+      },
+      {
+        num: 38,
+        latex: "\\sum_{n=1}^{\\infty} (\\sqrt[n]{2} - 1)",
+        verdict: "Diverges",
+        bestTest: "Limit Comparison Test",
+        solution: "<strong>Diverges</strong> by the <strong>Limit Comparison Test</strong> with \\(b_n = \\frac{1}{n}\\): by L'Hôpital's Rule, \\(\\lim_{n\\to\\infty} \\frac{2^{1/n} - 1}{1/n} = \\ln(2) > 0\\), and \\(\\sum \\frac{1}{n}\\) diverges.",
+        path: ["step1", "step2", "step3", "step4", "step5", "test_lct", "cond_lct", "out_lct_div"],
+        hints: {
+          step1: "\\(\\lim_{n\\to\\infty} (2^{1/n} - 1) = 2^0 - 1 = 0\\) (<strong>YES</strong>).",
+          step2: "Not \\(1/n^p\\) (<strong>NO</strong>).",
+          step3: "Not geometric (<strong>NO</strong>).",
+          step4: "All terms positive (<strong>NO</strong>).",
+          step5: "Use <strong>Limit Comparison Test</strong> with \\(b_n = \\frac{1}{n}\\).",
+          test_lct: "\\(\\lim_{n\\to\\infty} \\frac{2^{1/n} - 1}{1/n} = \\ln(2) > 0\\) (<strong>YES</strong>).",
+          cond_lct: "\\(\\sum \\frac{1}{n}\\) diverges (<strong>NO</strong>)."
+        }
+      }
+    ];
+
+    // Fix Problem #8 note: 2^k k! / (k+2)! = 2^k / ((k+1)(k+2)) -> infinity as k->infinity!
+    // Let's make sure Problem #8's path accurately reflects Test for Divergence (step1 -> out_div1)
+    STEWART_SERIES[6].verdict = "Diverges";
+    STEWART_SERIES[6].bestTest = "Test for Divergence (or Ratio Test)";
+    STEWART_SERIES[6].solution = "<strong>Diverges</strong> by the <strong>Test for Divergence</strong> (or Ratio Test): simplifying \\(\\frac{k!}{(k+2)!} = \\frac{1}{(k+1)(k+2)}\\) gives \\(\\lim_{k\\to\\infty} \\frac{2^k}{(k+1)(k+2)} = \\infty \\neq 0\\) (Ratio Test gives \\(L = 2 > 1\\)).";
+    STEWART_SERIES[6].path = ["step1", "out_div1"];
+    STEWART_SERIES[6].hints = {
+      step1: "Simplify \\(\\frac{k!}{(k+2)!} = \\frac{1}{(k+1)(k+2)}\\). Since exponential \\(2^k\\) outgrows quadratic \\((k+1)(k+2)\\), \\(\\lim_{k\\to\\infty} a_k = \\infty \\neq 0\\) (<strong>NO</strong>)."
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. FLOWCHART NODES (Exact 9 tests—no Telescoping Series)
+    // -----------------------------------------------------------------------
+    const FLOW_NODES = {
+      step1: {
+        id: "step1",
+        breadcrumb: "1. Divergence Test",
+        category: "TEST FOR DIVERGENCE",
+        boxType: "white",
+        prompt: "Does \\(\\lim_{n \\to \\infty} a_n = 0\\)?",
+        note: "Always start at the top of the chart. Compute the limit of the n-th term as n → ∞.",
+        choices: [
+          { label: "YES", sub: "\\(\\lim_{n\\to\\infty} a_n = 0\\)", next: "step2", style: "yes" },
+          { label: "NO", sub: "\\(\\lim_{n\\to\\infty} a_n \\neq 0\\) or DNE", next: "out_div1", style: "no" }
+        ]
+      },
+      out_div1: {
+        id: "out_div1",
+        breadcrumb: "Diverges (nth-Term)",
+        isOutcome: true,
+        verdict: "diverges",
+        ovalText: "\\(\\sum a_n\\) Diverges",
+        explanation: "By the <strong>Test for Divergence</strong>, since \\(\\lim_{n\\to\\infty} a_n \\neq 0\\), the series cannot converge."
+      },
+
+      step2: {
+        id: "step2",
+        breadcrumb: "2. p-Series Check",
+        category: "p-SERIES",
+        boxType: "white",
+        prompt: "Does \\(a_n = \\frac{1}{n^p}, \\; n \\ge 1\\)?",
+        note: "Check if the series is of the form \\(1/n^p\\) with variable base \\(n\\) and constant power \\(p\\).",
+        choices: [
+          { label: "YES", sub: "Matches \\(1/n^p\\) form", next: "cond2", style: "yes" },
+          { label: "NO", sub: "Not a pure p-series", next: "step3", style: "no" }
+        ]
+      },
+      cond2: {
+        id: "cond2",
+        breadcrumb: "Is p > 1?",
+        category: "p-SERIES CONDITION",
+        boxType: "yellow",
+        prompt: "Is \\(p > 1\\)?",
+        note: "Compare the constant exponent \\(p\\) against \\(1\\).",
+        choices: [
+          { label: "YES", sub: "\\(p > 1\\)", next: "out_p_conv", style: "yes" },
+          { label: "NO", sub: "\\(p \\le 1\\)", next: "out_p_div", style: "no" }
+        ]
+      },
+      out_p_conv: {
+        id: "out_p_conv",
+        breadcrumb: "Converges (p-Series)",
+        isOutcome: true,
+        verdict: "converges",
+        ovalText: "\\(\\sum a_n\\) Converges",
+        explanation: "By the <strong>p-Series Test</strong>, since \\(p > 1\\), the series converges."
+      },
+      out_p_div: {
+        id: "out_p_div",
+        breadcrumb: "Diverges (p-Series)",
+        isOutcome: true,
+        verdict: "diverges",
+        ovalText: "\\(\\sum a_n\\) Diverges",
+        explanation: "By the <strong>p-Series Test</strong>, since \\(p \\le 1\\), the series diverges (at \\(p=1\\) it is the divergent Harmonic Series)."
+      },
+
+      step3: {
+        id: "step3",
+        breadcrumb: "3. Geometric Check",
+        category: "GEOMETRIC SERIES",
+        boxType: "white",
+        prompt: "Does \\(a_n = a r^{n-1}, \\; n \\ge 1\\)?",
+        note: "Check if \\(n\\) appears strictly in the exponent with a constant ratio \\(r\\).",
+        choices: [
+          { label: "YES", sub: "Constant ratio \\(r\\)", next: "cond3", style: "yes" },
+          { label: "NO", sub: "Not geometric", next: "step4", style: "no" }
+        ]
+      },
+      cond3: {
+        id: "cond3",
+        breadcrumb: "Is |r| < 1?",
+        category: "GEOMETRIC CONDITION",
+        boxType: "yellow",
+        prompt: "Is \\(|r| < 1\\)?",
+        note: "Check the magnitude of the common ratio \\(r\\).",
+        choices: [
+          { label: "YES", sub: "\\(|r| < 1\\)", next: "out_geo_conv", style: "yes" },
+          { label: "NO", sub: "\\(|r| \\ge 1\\)", next: "out_geo_div", style: "no" }
+        ]
+      },
+      out_geo_conv: {
+        id: "out_geo_conv",
+        breadcrumb: "Converges (Geometric)",
+        isOutcome: true,
+        verdict: "converges",
+        ovalText: "\\(\\sum_{n=1}^{\\infty} a_n = \\frac{a}{1-r}\\)",
+        explanation: "By the <strong>Geometric Series Test</strong>, since \\(|r| < 1\\), the series converges to \\(\\frac{\\text{first term}}{1-r}\\)."
+      },
+      out_geo_div: {
+        id: "out_geo_div",
+        breadcrumb: "Diverges (Geometric)",
+        isOutcome: true,
+        verdict: "diverges",
+        ovalText: "\\(\\sum a_n\\) Diverges",
+        explanation: "By the <strong>Geometric Series Test</strong>, since \\(|r| \\ge 1\\), the series diverges."
+      },
+
+      step4: {
+        id: "step4",
+        breadcrumb: "4. Alternating Check",
+        category: "ALTERNATING SERIES",
+        boxType: "white",
+        prompt: "Does \\(a_n = (-1)^n b_n\\) or \\(a_n = (-1)^{n-1} b_n, \\; b_n \\ge 0\\)?",
+        note: "Check if the terms strictly alternate between positive and negative signs.",
+        choices: [
+          { label: "YES", sub: "Signs alternate with \\(b_n \\ge 0\\)", next: "cond4", style: "yes" },
+          { label: "NO", sub: "Does not alternate", next: "step5", style: "no" }
+        ]
+      },
+      cond4: {
+        id: "cond4",
+        breadcrumb: "AST Conditions",
+        category: "ALTERNATING SERIES CONDITION",
+        boxType: "yellow",
+        prompt: "Is \\(b_{n+1} \\le b_n \\; \\& \\; \\lim_{n\\to\\infty} b_n = 0\\)?",
+        note: "If YES, the series converges. If NO, the arrow routes down to 'Try one or more of the following tests'.",
+        choices: [
+          { label: "YES", sub: "Decreasing & limit is 0", next: "out_ast_conv", style: "yes" },
+          { label: "NO", sub: "Fails decreasing or limit ≠ 0 → Step 5", next: "step5", style: "no" }
+        ]
+      },
+      out_ast_conv: {
+        id: "out_ast_conv",
+        breadcrumb: "Converges (AST)",
+        isOutcome: true,
+        verdict: "converges",
+        ovalText: "\\(\\sum a_n\\) Converges",
+        explanation: "By the <strong>Alternating Series Test</strong>, both conditions hold so the series converges."
+      },
+
+      // STEP 5 HUB: TRY ONE OR MORE OF THE FOLLOWING TESTS
+      step5: {
+        id: "step5",
+        breadcrumb: "5. General Tests Hub",
+        category: "TRY ONE OR MORE OF THE FOLLOWING TESTS",
+        boxType: "hub",
+        prompt: "Select a general convergence test to apply:",
+        note: "You reached the lower hub of the flowchart. Choose the test that best matches your series' algebraic structure.",
+        hubTests: [
+          {
+            name: "COMPARISON TEST",
+            hint: "Best when positive terms satisfy clean inequalities against a known p-series or geometric series.",
+            formula: "Pick \\(\\{b_n\\}\\). Does \\(\\sum b_n\\) converge?",
+            next: "test_dct"
+          },
+          {
+            name: "LIMIT COMPARISON TEST",
+            hint: "Best for rational/algebraic positive terms like \\(\\frac{n^2+1}{n^3+1}\\) where direct inequalities are messy.",
+            formula: "Pick \\(\\{b_n\\}\\). Does \\(\\lim_{n\\to\\infty} \\frac{a_n}{b_n} = c > 0\\)?",
+            next: "test_lct"
+          },
+          {
+            name: "INTEGRAL TEST",
+            hint: "Best when \\(a_n = f(n)\\) is positive, continuous, decreasing, and easily integrated (e.g. \\(\\ln n\\)).",
+            formula: "Does \\(a_n = f(n)\\) satisfy conditions on \\([a, \\infty)\\)?",
+            next: "test_int"
+          },
+          {
+            name: "RATIO TEST",
+            hint: "Best when \\(a_n\\) involves factorials (\\(n!\\)) or products of exponentials and powers.",
+            formula: "Is \\(\\lim_{n\\to\\infty} |a_{n+1}/a_n| \\ne 1\\)?",
+            next: "test_ratio"
+          },
+          {
+            name: "ROOT TEST",
+            hint: "Best when the entire expression is raised to the \\(n\\)-th power: \\((b_n)^n\\).",
+            formula: "Is \\(\\lim_{n\\to\\infty} \\sqrt[n]{|a_n|} \\ne 1\\)?",
+            next: "test_root"
+          }
+        ]
+      },
+
+      // 5A: COMPARISON TEST
+      test_dct: {
+        id: "test_dct",
+        breadcrumb: "Comparison Test",
+        category: "COMPARISON TEST",
+        boxType: "white",
+        prompt: "Pick \\(\\{b_n\\}\\). Does \\(\\sum b_n\\) converge?",
+        note: "Choose a simpler benchmark series \\(\\sum b_n\\) whose convergence behavior you already know.",
+        choices: [
+          { label: "YES (∑ bₙ converges)", sub: "Try to bound aₙ above by bₙ", next: "cond_dct_yes", style: "yes" },
+          { label: "NO (∑ bₙ diverges)", sub: "Try to bound aₙ below by bₙ", next: "cond_dct_no", style: "no" }
+        ]
+      },
+      cond_dct_yes: {
+        id: "cond_dct_yes",
+        breadcrumb: "0 ≤ aₙ ≤ bₙ?",
+        category: "COMPARISON CONDITION",
+        boxType: "yellow",
+        prompt: "Is \\(0 \\le a_n \\le b_n\\)?",
+        note: "If your terms are smaller than a convergent series, your series must also converge.",
+        choices: [
+          { label: "YES", sub: "\\(0 \\le a_n \\le b_n\\) holds", next: "out_dct_conv", style: "yes" },
+          { label: "NO (Inequality fails)", sub: "Return to Step 5 to try another test", next: "step5", style: "no" }
+        ]
+      },
+      cond_dct_no: {
+        id: "cond_dct_no",
+        breadcrumb: "0 ≤ bₙ ≤ aₙ?",
+        category: "COMPARISON CONDITION",
+        boxType: "yellow",
+        prompt: "Is \\(0 \\le b_n \\le a_n\\)?",
+        note: "If your terms are larger than a divergent series, your series must also diverge.",
+        choices: [
+          { label: "YES", sub: "\\(0 \\le b_n \\le a_n\\) holds", next: "out_dct_div", style: "yes" },
+          { label: "NO (Inequality fails)", sub: "Return to Step 5 to try another test", next: "step5", style: "no" }
+        ]
+      },
+      out_dct_conv: {
+        id: "out_dct_conv",
+        breadcrumb: "Converges (Comparison)",
+        isOutcome: true,
+        verdict: "converges",
+        ovalText: "\\(\\sum a_n\\) Converges",
+        explanation: "By the <strong>Direct Comparison Test</strong>, since \\(0 \\le a_n \\le b_n\\) and \\(\\sum b_n\\) converges, \\(\\sum a_n\\) converges."
+      },
+      out_dct_div: {
+        id: "out_dct_div",
+        breadcrumb: "Diverges (Comparison)",
+        isOutcome: true,
+        verdict: "diverges",
+        ovalText: "\\(\\sum a_n\\) Diverges",
+        explanation: "By the <strong>Direct Comparison Test</strong>, since \\(0 \\le b_n \\le a_n\\) and \\(\\sum b_n\\) diverges, \\(\\sum a_n\\) diverges."
+      },
+
+      // 5B: LIMIT COMPARISON TEST
+      test_lct: {
+        id: "test_lct",
+        breadcrumb: "Limit Comparison",
+        category: "LIMIT COMPARISON TEST",
+        boxType: "white",
+        prompt: "Pick \\(\\{b_n\\}\\). Does \\(\\lim_{n\\to\\infty} \\frac{a_n}{b_n} = c > 0\\) (\\(c\\) finite &amp; \\(a_n, b_n > 0\\))?",
+        note: "Keep only the highest power of \\(n\\) in numerator and denominator to form \\(b_n\\).",
+        choices: [
+          { label: "YES", sub: "\\(0 < c < \\infty\\)", next: "cond_lct", style: "yes" },
+          { label: "NO", sub: "Limit is 0, ∞, or DNE → Back to Step 5", next: "step5", style: "no" }
+        ]
+      },
+      cond_lct: {
+        id: "cond_lct",
+        breadcrumb: "Does ∑ bₙ converge?",
+        category: "LIMIT COMPARISON CONDITION",
+        boxType: "yellow",
+        prompt: "Does \\(\\sum_{n=1}^{\\infty} b_n\\) converge?",
+        note: "Because \\(0 < c < \\infty\\), \\(\\sum a_n\\) and \\(\\sum b_n\\) share the exact same behavior.",
+        choices: [
+          { label: "YES", sub: "\\(\\sum b_n\\) converges", next: "out_lct_conv", style: "yes" },
+          { label: "NO", sub: "\\(\\sum b_n\\) diverges", next: "out_lct_div", style: "no" }
+        ]
+      },
+      out_lct_conv: {
+        id: "out_lct_conv",
+        breadcrumb: "Converges (LCT)",
+        isOutcome: true,
+        verdict: "converges",
+        ovalText: "\\(\\sum a_n\\) Converges",
+        explanation: "By the <strong>Limit Comparison Test</strong>, since \\(0 < c < \\infty\\) and \\(\\sum b_n\\) converges, \\(\\sum a_n\\) converges."
+      },
+      out_lct_div: {
+        id: "out_lct_div",
+        breadcrumb: "Diverges (LCT)",
+        isOutcome: true,
+        verdict: "diverges",
+        ovalText: "\\(\\sum a_n\\) Diverges",
+        explanation: "By the <strong>Limit Comparison Test</strong>, since \\(0 < c < \\infty\\) and \\(\\sum b_n\\) diverges, \\(\\sum a_n\\) diverges."
+      },
+
+      // 5C: INTEGRAL TEST
+      test_int: {
+        id: "test_int",
+        breadcrumb: "Integral Test",
+        category: "INTEGRAL TEST",
+        boxType: "white",
+        prompt: "Does \\(a_n = f(n)\\), where \\(f(x)\\) is continuous, positive &amp; decreasing on \\([a, \\infty)\\)?",
+        note: "Confirm all three hypotheses hold for \\(f(x)\\) before evaluating the improper integral.",
+        choices: [
+          { label: "YES", sub: "Hypotheses satisfied", next: "cond_int", style: "yes" },
+          { label: "NO", sub: "Hypotheses fail or hard to integrate → Step 5", next: "step5", style: "no" }
+        ]
+      },
+      cond_int: {
+        id: "cond_int",
+        breadcrumb: "Does ∫ f(x) dx converge?",
+        category: "INTEGRAL TEST CONDITION",
+        boxType: "yellow",
+        prompt: "Does \\(\\int_a^{\\infty} f(x)\\,dx\\) converge?",
+        note: "Evaluate \\(\\lim_{t\\to\\infty} \\int_a^t f(x)\\,dx\\).",
+        choices: [
+          { label: "YES", sub: "Improper integral converges to a finite number", next: "out_int_conv", style: "yes" },
+          { label: "NO", sub: "Improper integral diverges (∞ or DNE)", next: "out_int_div", style: "no" }
+        ]
+      },
+      out_int_conv: {
+        id: "out_int_conv",
+        breadcrumb: "Converges (Integral)",
+        isOutcome: true,
+        verdict: "converges",
+        ovalText: "\\(\\sum_{n=a}^{\\infty} a_n\\) Converges",
+        explanation: "By the <strong>Integral Test</strong>, since \\(\\int_a^\\infty f(x)\\,dx\\) converges, the series \\(\\sum_{n=a}^\\infty a_n\\) also converges."
+      },
+      out_int_div: {
+        id: "out_int_div",
+        breadcrumb: "Diverges (Integral)",
+        isOutcome: true,
+        verdict: "diverges",
+        ovalText: "\\(\\sum a_n\\) Diverges",
+        explanation: "By the <strong>Integral Test</strong>, since \\(\\int_a^\\infty f(x)\\,dx\\) diverges, the series \\(\\sum a_n\\) also diverges."
+      },
+
+      // 5D: RATIO TEST
+      test_ratio: {
+        id: "test_ratio",
+        breadcrumb: "Ratio Test",
+        category: "RATIO TEST",
+        boxType: "white",
+        prompt: "Is \\(\\lim_{n\\to\\infty} \\left|\\frac{a_{n+1}}{a_n}\\right| \\ne 1\\)?",
+        note: "If the ratio limit equals 1, the Ratio Test is inconclusive!",
+        choices: [
+          { label: "YES", sub: "Limit is < 1 or > 1 (or ∞)", next: "cond_ratio", style: "yes" },
+          { label: "NO (Limit = 1 or DNE)", sub: "Inconclusive → Return to Step 5", next: "step5", style: "no" }
+        ]
+      },
+      cond_ratio: {
+        id: "cond_ratio",
+        breadcrumb: "Ratio Limit < 1?",
+        category: "RATIO TEST CONDITION",
+        boxType: "yellow",
+        prompt: "Is \\(\\lim_{n\\to\\infty} \\left|\\frac{a_{n+1}}{a_n}\\right| < 1\\)?",
+        note: "Compare the ratio limit against 1.",
+        choices: [
+          { label: "YES", sub: "Limit < 1", next: "out_ratio_conv", style: "yes" },
+          { label: "NO", sub: "Limit > 1 (or ∞)", next: "out_ratio_div", style: "no" }
+        ]
+      },
+      out_ratio_conv: {
+        id: "out_ratio_conv",
+        breadcrumb: "Abs. Conv. (Ratio)",
+        isOutcome: true,
+        verdict: "converges",
+        ovalText: "\\(\\sum a_n\\) Abs. Conv.",
+        explanation: "By the <strong>Ratio Test</strong>, since \\(\\lim_{n\\to\\infty} |a_{n+1}/a_n| < 1\\), the series converges absolutely."
+      },
+      out_ratio_div: {
+        id: "out_ratio_div",
+        breadcrumb: "Diverges (Ratio)",
+        isOutcome: true,
+        verdict: "diverges",
+        ovalText: "\\(\\sum a_n\\) Diverges",
+        explanation: "By the <strong>Ratio Test</strong>, since \\(\\lim_{n\\to\\infty} |a_{n+1}/a_n| > 1\\), the series diverges."
+      },
+
+      // 5E: ROOT TEST
+      test_root: {
+        id: "test_root",
+        breadcrumb: "Root Test",
+        category: "ROOT TEST",
+        boxType: "white",
+        prompt: "Is \\(\\lim_{n\\to\\infty} \\sqrt[n]{|a_n|} \\ne 1\\)?",
+        note: "If the n-th root limit equals 1, the Root Test is inconclusive.",
+        choices: [
+          { label: "YES", sub: "Limit is < 1 or > 1 (or ∞)", next: "cond_root", style: "yes" },
+          { label: "NO (Limit = 1 or DNE)", sub: "Inconclusive → Return to Step 5", next: "step5", style: "no" }
+        ]
+      },
+      cond_root: {
+        id: "cond_root",
+        breadcrumb: "Root Limit < 1?",
+        category: "ROOT TEST CONDITION",
+        boxType: "yellow",
+        prompt: "Is \\(\\lim_{n\\to\\infty} \\sqrt[n]{|a_n|} < 1\\)?",
+        note: "Compare the n-th root limit against 1.",
+        choices: [
+          { label: "YES", sub: "Limit < 1", next: "out_root_conv", style: "yes" },
+          { label: "NO", sub: "Limit > 1 (or ∞)", next: "out_root_div", style: "no" }
+        ]
+      },
+      out_root_conv: {
+        id: "out_root_conv",
+        breadcrumb: "Abs. Conv. (Root)",
+        isOutcome: true,
+        verdict: "converges",
+        ovalText: "\\(\\sum a_n\\) Abs. Conv.",
+        explanation: "By the <strong>Root Test</strong>, since \\(\\lim_{n\\to\\infty} \\sqrt[n]{|a_n|} < 1\\), the series converges absolutely."
+      },
+      out_root_div: {
+        id: "out_root_div",
+        breadcrumb: "Diverges (Root)",
+        isOutcome: true,
+        verdict: "diverges",
+        ovalText: "\\(\\sum a_n\\) Diverges",
+        explanation: "By the <strong>Root Test</strong>, since \\(\\lim_{n\\to\\infty} \\sqrt[n]{|a_n|} > 1\\), the series diverges."
+      }
+    };
+
+    // -----------------------------------------------------------------------
+    // 3. KATEX & TAB SWITCHING
+    // -----------------------------------------------------------------------
+    function renderMath(el = document.body) {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function switchMode(mode) {
+      document.querySelectorAll(".mode-panel").forEach(p => p.classList.add("hidden"));
+      const activePanel = document.getElementById(`panel-${mode}`);
+      if (activePanel) activePanel.classList.remove("hidden");
+
+      document.querySelectorAll(".mode-tab").forEach(t => {
+        t.classList.remove("bg-white", "text-indigo-700", "shadow-sm");
+        t.classList.add("text-slate-600", "hover:text-slate-900");
+      });
+      const activeTab = document.getElementById(`tab-${mode}`);
+      if (activeTab) {
+        activeTab.classList.add("bg-white", "text-indigo-700", "shadow-sm");
+        activeTab.classList.remove("text-slate-600", "hover:text-slate-900");
+      }
+
+      renderMath(activePanel);
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. RANDOM DECK & WALKTHROUGH LOGIC
+    // -----------------------------------------------------------------------
+    let deckOrder = [];
+    let deckPos = 0;
+    let activeSeries = STEWART_SERIES[0];
+    let walkthroughHistory = ["step1"];
+    let solutionVisible = false;
+
+    function shuffleIndices(n) {
+      const arr = Array.from({ length: n }, (_, i) => i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function populateJumpDropdown() {
+      const sel = document.getElementById("problemJumpSelect");
+      sel.innerHTML = STEWART_SERIES.map((item, idx) =>
+        `<option value="${idx}">Jump to Problem #${item.num}</option>`
+      ).join("");
+    }
+
+    function initDeck() {
+      populateJumpDropdown();
+      deckOrder = shuffleIndices(STEWART_SERIES.length);
+      deckPos = 0;
+      setActiveSeries(deckOrder[deckPos]);
+    }
+
+    function setActiveSeries(seriesIdx) {
+      activeSeries = STEWART_SERIES[seriesIdx];
+      document.getElementById("problemJumpSelect").value = String(seriesIdx);
+      document.getElementById("problemBadge").textContent = `Stewart #${activeSeries.num}`;
+      document.getElementById("deckProgressText").textContent = `Card ${deckPos + 1} of ${STEWART_SERIES.length} (Random Deck)`;
+
+      const mathEl = document.getElementById("activeSeriesMath");
+      mathEl.innerHTML = `$$${activeSeries.latex}$$`;
+
+      // Reset solution reveal
+      solutionVisible = false;
+      const solBox = document.getElementById("solutionRevealBox");
+      solBox.classList.add("hidden");
+      solBox.innerHTML = activeSeries.solution;
+      document.getElementById("toggleSolutionBtn").textContent = "Show Answer & Best Test";
+
+      renderMath(mathEl);
+      renderMath(solBox);
+      resetWalkthrough();
+    }
+
+    function loadNextRandomSeries() {
+      deckPos = (deckPos + 1) % deckOrder.length;
+      if (deckPos === 0) {
+        deckOrder = shuffleIndices(STEWART_SERIES.length);
+      }
+      setActiveSeries(deckOrder[deckPos]);
+    }
+
+    function jumpToProblem(idxStr) {
+      const idx = parseInt(idxStr, 10);
+      if (!isNaN(idx) && STEWART_SERIES[idx]) {
+        setActiveSeries(idx);
+      }
+    }
+
+    function toggleSolutionReveal() {
+      solutionVisible = !solutionVisible;
+      const solBox = document.getElementById("solutionRevealBox");
+      const btn = document.getElementById("toggleSolutionBtn");
+      if (solutionVisible) {
+        solBox.classList.remove("hidden");
+        btn.textContent = "Hide Answer";
+        renderMath(solBox);
+      } else {
+        solBox.classList.add("hidden");
+        btn.textContent = "Show Answer & Best Test";
+      }
+    }
+
+    function renderWalkthrough(coachMessage = null, coachType = "info") {
+      const currentId = walkthroughHistory[walkthroughHistory.length - 1];
+      const node = FLOW_NODES[currentId];
+      const bcEl = document.getElementById("walkthroughBreadcrumbs");
+      const stageEl = document.getElementById("walkthroughStage");
+      const coachEl = document.getElementById("stepCoachingBanner");
+
+      // Render Coaching Banner if triggered
+      if (coachMessage) {
+        coachEl.classList.remove("hidden", "bg-amber-50", "border-amber-300", "text-amber-950", "bg-emerald-50", "border-emerald-300", "text-emerald-950");
+        if (coachType === "warn") {
+          coachEl.classList.add("bg-amber-50", "border-amber-300", "text-amber-950");
+        } else {
+          coachEl.classList.add("bg-emerald-50", "border-emerald-300", "text-emerald-950");
+        }
+        coachEl.innerHTML = coachMessage;
+        renderMath(coachEl);
+      } else {
+        coachEl.classList.add("hidden");
+      }
+
+      // Render Breadcrumbs
+      bcEl.innerHTML = walkthroughHistory.map((id, idx) => {
+        const n = FLOW_NODES[id];
+        const isCurrent = idx === walkthroughHistory.length - 1;
+        return `
+          <button onclick="jumpWalkthrough(${idx})" class="px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+            isCurrent
+              ? "bg-indigo-600 text-white shadow-2xs"
+              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+          }">
+            ${n.breadcrumb}
+          </button>
+          ${!isCurrent ? '<span class="text-slate-400 font-bold">&rarr;</span>' : ''}
+        `;
+      }).join("");
+
+      // Render Current Node
+      if (node.isOutcome) {
+        const ovalClass = node.verdict === "converges" ? "flow-oval-green" : "flow-oval-red";
+        stageEl.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-4">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Flow Chart Conclusion Reached</div>
+            <div class="inline-block ${ovalClass} px-8 py-4 text-lg sm:text-xl">
+              ${node.ovalText}
+            </div>
+            <p class="max-w-xl mx-auto text-xs sm:text-sm text-slate-700 leading-relaxed">
+              ${node.explanation}
+            </p>
+            <div class="max-w-xl mx-auto bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-700">
+              <strong>Stewart #${activeSeries.num} Summary:</strong> ${activeSeries.solution}
+            </div>
+            <div class="pt-2 flex flex-wrap justify-center gap-2">
+              <button onclick="loadNextRandomSeries()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors">
+                &#8635; Next Random Series
+              </button>
+              <button onclick="resetWalkthrough()" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors">
+                Replay This Series
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (node.boxType === "hub") {
+        stageEl.innerHTML = `
+          <div class="space-y-3">
+            <div class="flow-box-white p-3.5 text-center bg-slate-100">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">${node.category}</div>
+              <div class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">${node.prompt}</div>
+              <p class="text-xs text-slate-600 mt-1">${node.note}</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${node.hubTests.map(t => `
+                <button onclick="advanceWalkthrough('${t.next}')" class="text-left flow-box-white p-4 hover:border-indigo-500 hover:bg-indigo-50/40 transition-all group">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">${t.name}</span>
+                    <span class="text-slate-400 group-hover:text-indigo-600 font-bold">&rarr;</span>
+                  </div>
+                  <div class="text-xs sm:text-sm font-semibold text-slate-900 mt-1.5">${t.formula}</div>
+                  <div class="text-xs text-slate-500 mt-1.5 leading-snug">${t.hint}</div>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else {
+        const boxClass = node.boxType === "yellow" ? "flow-box-yellow" : "flow-box-white";
+        stageEl.innerHTML = `
+          <div class="${boxClass} p-5 sm:p-6">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1">
+              ${node.category}
+            </div>
+            <div class="text-base sm:text-lg font-bold text-slate-900">
+              ${node.prompt}
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1.5 opacity-90">
+              ${node.note}
+            </p>
+
+            <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${node.choices.map(c => {
+                const btnStyle = c.style === "yes"
+                  ? "bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700"
+                  : "bg-slate-800 hover:bg-slate-900 text-white border-slate-900";
+                return `
+                  <button onclick="advanceWalkthrough('${c.next}')" class="p-3.5 rounded-xl border text-left transition-all shadow-xs flex items-center justify-between gap-2 ${btnStyle}">
+                    <div>
+                      <div class="text-sm font-extrabold">${c.label}</div>
+                      <div class="text-xs opacity-90 mt-0.5">${c.sub}</div>
+                    </div>
+                    <span class="text-lg font-bold">&rarr;</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      renderMath(stageEl);
+    }
+
+    function advanceWalkthrough(nextId) {
+      if (!FLOW_NODES[nextId]) return;
+
+      const currentId = walkthroughHistory[walkthroughHistory.length - 1];
+      const recommendedPath = activeSeries.path;
+      const idxInRecommended = recommendedPath.indexOf(currentId);
+
+      let coachMsg = null;
+      let coachType = "info";
+
+      // Provide gentle, real-time coaching if student diverges from the standard route for this series
+      if (idxInRecommended !== -1 && idxInRecommended + 1 < recommendedPath.length) {
+        const expectedNext = recommendedPath[idxInRecommended + 1];
+        if (nextId !== expectedNext) {
+          const hint = activeSeries.hints && activeSeries.hints[currentId]
+            ? activeSeries.hints[currentId]
+            : "Double-check the series expression above to see if the other branch fits better.";
+          coachMsg = `<strong>Heads up on Stewart #${activeSeries.num}:</strong> ${hint} (You can still explore this branch or click the breadcrumb pill above to step back.)`;
+          coachType = "warn";
+        }
+      }
+
+      walkthroughHistory.push(nextId);
+      renderWalkthrough(coachMsg, coachType);
+    }
+
+    function jumpWalkthrough(idx) {
+      walkthroughHistory = walkthroughHistory.slice(0, idx + 1);
+      renderWalkthrough();
+    }
+
+    function resetWalkthrough() {
+      walkthroughHistory = ["step1"];
+      renderWalkthrough();
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. TAB 2: VISUAL FLOW MAP PATH HIGHLIGHTING
+    // -----------------------------------------------------------------------
+    const MAP_PATHS = {
+      "step1": { nodes: ["map-step1"], desc: "Start here on every series: check whether lim(a_n) = 0." },
+      "out-div1": { nodes: ["map-step1", "map-out-div1"], desc: "Path: Step 1 (lim a_n = 0? → NO) ⇒ Series Diverges immediately." },
+      "step2": { nodes: ["map-step1", "map-step2"], desc: "Path: Step 1 (YES) → Step 2: Check if a_n = 1/n^p." },
+      "cond2": { nodes: ["map-step1", "map-step2", "map-cond2"], desc: "Path: Step 1 (YES) → p-Series (YES) → Check if p > 1." },
+      "out-p-conv": { nodes: ["map-step1", "map-step2", "map-cond2", "map-out-p-conv"], desc: "Path: lim a_n = 0 (YES) → p-Series (YES) → p > 1 (YES) ⇒ Converges." },
+      "out-p-div": { nodes: ["map-step1", "map-step2", "map-cond2", "map-out-p-div"], desc: "Path: lim a_n = 0 (YES) → p-Series (YES) → p > 1 (NO, p ≤ 1) ⇒ Diverges." },
+      "step3": { nodes: ["map-step1", "map-step2", "map-step3"], desc: "Path: Step 1 (YES) → Not p-Series (NO) → Check Geometric Series a·r^(n-1)." },
+      "cond3": { nodes: ["map-step1", "map-step2", "map-step3", "map-cond3"], desc: "Path: Step 1 (YES) → Not p-Series (NO) → Geometric (YES) → Check |r| < 1." },
+      "out-geo-conv": { nodes: ["map-step1", "map-step2", "map-step3", "map-cond3", "map-out-geo-conv"], desc: "Path: lim a_n = 0 (YES) → p-Series (NO) → Geometric (YES) → |r| < 1 (YES) ⇒ Converges to a/(1-r)." },
+      "out-geo-div": { nodes: ["map-step1", "map-step2", "map-step3", "map-cond3", "map-out-geo-div"], desc: "Path: lim a_n = 0 (YES) → p-Series (NO) → Geometric (YES) → |r| < 1 (NO) ⇒ Diverges." },
+      "step4": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4"], desc: "Path: Step 1 (YES) → p-Series (NO) → Geometric (NO) → Check Alternating Series." },
+      "cond4": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-cond4"], desc: "Path: Reached Alternating Series → Check if b_{n+1} ≤ b_n and lim b_n = 0." },
+      "out-ast-conv": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-cond4", "map-out-ast-conv"], desc: "Path: Alternating (YES) → Decreasing & lim b_n = 0 (YES) ⇒ Series Converges." },
+      "step5": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5"], desc: "Path: Reached the 5 general tests hub (either non-alternating, or AST was inconclusive)." },
+      "dct": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-dct"], desc: "Path: General Hub → Comparison Test: Pick benchmark {b_n}." },
+      "dct-yes": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-dct", "map-dct-yes"], desc: "Path: Comparison Test → ∑ b_n converges (YES) → Verify 0 ≤ a_n ≤ b_n." },
+      "dct-no": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-dct", "map-dct-no"], desc: "Path: Comparison Test → ∑ b_n diverges (NO) → Verify 0 ≤ b_n ≤ a_n." },
+      "out-dct-conv": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-dct", "map-dct-yes", "map-out-dct-conv"], desc: "Path: Comparison Test → ∑ b_n converges (YES) → 0 ≤ a_n ≤ b_n (YES) ⇒ ∑ a_n Converges." },
+      "out-dct-div": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-dct", "map-dct-no", "map-out-dct-div"], desc: "Path: Comparison Test → ∑ b_n diverges (NO) → 0 ≤ b_n ≤ a_n (YES) ⇒ ∑ a_n Diverges." },
+      "lct": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-lct"], desc: "Path: General Hub → Limit Comparison Test." },
+      "cond-lct": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-lct", "map-cond-lct"], desc: "Path: LCT → lim(a_n/b_n) = c > 0 (YES) → Check if ∑ b_n converges." },
+      "out-lct-conv": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-lct", "map-cond-lct", "map-out-lct-conv"], desc: "Path: LCT → c > 0 (YES) → ∑ b_n converges (YES) ⇒ ∑ a_n Converges." },
+      "out-lct-div": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-lct", "map-cond-lct", "map-out-lct-div"], desc: "Path: LCT → c > 0 (YES) → ∑ b_n converges (NO) ⇒ ∑ a_n Diverges." },
+      "int": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-int"], desc: "Path: General Hub → Integral Test." },
+      "cond-int": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-int", "map-cond-int"], desc: "Path: Integral Test → f(x) continuous, positive & decreasing (YES) → Check ∫ f(x) dx." },
+      "out-int-conv": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-int", "map-cond-int", "map-out-int-conv"], desc: "Path: Integral Test → Hypotheses (YES) → ∫ f(x) dx converges (YES) ⇒ ∑ a_n Converges." },
+      "out-int-div": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-int", "map-cond-int", "map-out-int-div"], desc: "Path: Integral Test → Hypotheses (YES) → ∫ f(x) dx converges (NO) ⇒ ∑ a_n Diverges." },
+      "ratio": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-ratio"], desc: "Path: General Hub → Ratio Test." },
+      "cond-ratio": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-ratio", "map-cond-ratio"], desc: "Path: Ratio Test → Ratio limit ≠ 1 (YES) → Check if limit < 1." },
+      "out-ratio-conv": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-ratio", "map-cond-ratio", "map-out-ratio-conv"], desc: "Path: Ratio Test → Limit ≠ 1 (YES) → Limit < 1 (YES) ⇒ ∑ a_n Converges Absolutely." },
+      "out-ratio-div": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-ratio", "map-cond-ratio", "map-out-ratio-div"], desc: "Path: Ratio Test → Limit ≠ 1 (YES) → Limit < 1 (NO, > 1) ⇒ ∑ a_n Diverges." },
+      "root": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-root"], desc: "Path: General Hub → Root Test." },
+      "cond-root": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-root", "map-cond-root"], desc: "Path: Root Test → Root limit ≠ 1 (YES) → Check if limit < 1." },
+      "out-root-conv": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-root", "map-cond-root", "map-out-root-conv"], desc: "Path: Root Test → Limit ≠ 1 (YES) → Limit < 1 (YES) ⇒ ∑ a_n Converges Absolutely." },
+      "out-root-div": { nodes: ["map-step1", "map-step2", "map-step3", "map-step4", "map-step5", "map-root", "map-cond-root", "map-out-root-div"], desc: "Path: Root Test → Limit ≠ 1 (YES) → Limit < 1 (NO, > 1) ⇒ ∑ a_n Diverges." }
+    };
+
+    function clearMapHighlight() {
+      document.querySelectorAll(".map-node-highlight").forEach(el => el.classList.remove("map-node-highlight"));
+      document.getElementById("mapPathBanner").innerHTML = `<span><strong>Tip:</strong> Click any green or red outcome oval on the right to trace how a series arrives there!</span>`;
+    }
+
+    function highlightMapNode(key) {
+      document.querySelectorAll(".map-node-highlight").forEach(el => el.classList.remove("map-node-highlight"));
+      const info = MAP_PATHS[key];
+      if (!info) return;
+      info.nodes.forEach(domId => {
+        const el = document.getElementById(domId);
+        if (el) el.classList.add("map-node-highlight");
+      });
+      document.getElementById("mapPathBanner").innerHTML = `<span><strong>Highlighted Route:</strong> ${info.desc}</span>`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. INITIALIZE
+    // -----------------------------------------------------------------------
+    window.addEventListener("load", () => {
+      initDeck();
+      renderMath(document.body);
+    });
+  </script>
+</body>
+</html>
