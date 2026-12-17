@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculus II: u-Substitution Interactive Trainer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- KaTeX for crisp mathematical notation -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <div class="max-w-4xl mx-auto px-3 sm:px-5 py-4 sm:py-6">
+
+    <!-- Header -->
+    <header class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold text-lg shadow-sm">
+          &int;
+        </span>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+            u-Substitution Practice Trainer
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Interactive Choice of \(u\), Progressive Hints &amp; Solutions (45 Problems)
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Difficulty Toggle & Mode Navigation -->
+    <div class="grid grid-cols-2 gap-2 bg-slate-200/80 p-1.5 rounded-2xl mb-4" role="tablist" aria-label="Difficulty Settings">
+      <button id="mode-practice" onclick="setDifficulty('practice')" class="mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-2">
+        <span>Standard Practice (33 Integrals)</span>
+      </button>
+      <button id="mode-challenge" onclick="setDifficulty('challenge')" class="mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
+        <span>Challenge Problems (12 Integrals)</span>
+      </button>
+    </div>
+
+    <!-- Integral Type Filter (All / Definite / Indefinite) -->
+    <div class="flex flex-wrap items-center justify-center gap-2 mb-4" role="group" aria-label="Integral Type Filter">
+      <button id="filter-all" onclick="setIntegralFilter('all')" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-indigo-600 text-white shadow-xs">
+        All Types
+      </button>
+      <button id="filter-definite" onclick="setIntegralFilter('definite')" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-white text-slate-600 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700">
+        Definite Integrals
+      </button>
+      <button id="filter-indefinite" onclick="setIntegralFilter('indefinite')" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-white text-slate-600 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700">
+        Indefinite Integrals
+      </button>
+    </div>
+
+    <!-- Main Trainer Card -->
+    <main class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-6">
+
+      <!-- Top Controls Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pb-4 border-b border-slate-100">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="problemBadge" class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-lg">
+            Practice #1 of 33
+          </span>
+          <span id="scoreBadge" class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
+            \(u\)-Checks Correct: <strong id="scoreCorrect" class="text-emerald-600">0</strong> / <span id="scoreTotal">0</span>
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="problemSelect" onchange="selectProblem(this.value)" aria-label="Select Problem Number" class="text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-slate-800 focus:outline-none focus:border-indigo-500">
+            <!-- Populated by JS -->
+          </select>
+          <button onclick="prevProblem()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl transition-colors" title="Previous Problem">
+            &larr;
+          </button>
+          <button onclick="nextRandomProblem()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-xl shadow-xs transition-colors">
+            Random &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Integral Display Box -->
+      <div class="my-5 bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-5 sm:p-6 text-center shadow-inner">
+        <div id="problemTypeLabel" class="text-[11px] uppercase tracking-widest text-indigo-300 font-semibold mb-1.5">
+          Evaluate the Integral Using u-Substitution
+        </div>
+        <div id="integralMath" class="text-xl sm:text-2xl py-2 overflow-x-auto"></div>
+      </div>
+
+      <!-- Step 1: Identify u / Strategy -->
+      <div class="mb-5">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">1</span>
+            What should you choose for \(u\) (or the key substitution strategy)?
+          </h2>
+          <span id="choiceStatus" class="text-xs font-semibold"></span>
+        </div>
+
+        <div id="uOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- 4 Multiple Choice Buttons -->
+        </div>
+      </div>
+
+      <!-- Step 2: Hints & Final Answer Controls -->
+      <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
+        <button id="toggleHintBtn" onclick="toggleHint()" class="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors">
+          <span>&#128161; Show Hint</span>
+        </button>
+        <button id="toggleAnswerBtn" onclick="toggleAnswer()" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors">
+          <span>&#10003; Reveal Final Answer</span>
+        </button>
+        <button onclick="nextSequentialProblem()" class="ml-auto bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors">
+          Next in Order &rarr;
+        </button>
+      </div>
+
+      <!-- Hint Box -->
+      <div id="hintBox" class="hidden mt-4 bg-amber-50/90 border border-amber-200 rounded-xl p-4 text-xs sm:text-sm text-amber-950">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Answer Box -->
+      <div id="answerBox" class="hidden mt-4 bg-emerald-50/90 border border-emerald-200 rounded-xl p-4 text-xs sm:text-sm text-emerald-950">
+        <!-- Populated dynamically -->
+      </div>
+
+    </main>
+
+    <!-- Footer Strategy Tip -->
+    <div class="mt-4 bg-white border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-600 flex items-start gap-2.5">
+      <span class="text-indigo-600 font-bold text-sm mt-0.5">&#9432;</span>
+      <div>
+        <span class="font-semibold text-slate-800">u-Substitution Strategy:</span> Look for an <strong>inner function</strong> \(u = g(x)\) whose derivative \(g'(x)\) also appears (up to a constant factor) multiplying \(dx\). For <strong>Challenge Problems</strong>, remember that you can solve for \(x\) in terms of \(u\), complete the square, or check if an integrand is an <em>odd function</em> on a symmetric interval \([-a, a]\).
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Canvas Embed Helper Modal -->
+  <div id="embedModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-lg w-full p-5 sm:p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-base font-bold text-slate-900">Embed in Canvas LMS</h3>
+        <button id="closeEmbedBtn" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="mt-3 text-xs sm:text-sm text-slate-600 space-y-2.5">
+        <p>Upload <code>u-substitution-trainer.html</code> to your GitHub Pages repository, then paste this iframe snippet into your Canvas page's HTML Editor (<strong>&lt;/&gt;</strong>):</p>
+        <textarea id="embedCodeText" readonly rows="4" class="w-full font-mono text-xs bg-slate-900 text-emerald-300 p-3 rounded-xl border border-slate-700 focus:outline-none">&lt;iframe src="https://[your-username].github.io/[repo-name]/u-substitution-trainer.html" width="100%" height="760px" style="border: 1px solid #d1d5db; border-radius: 8px;" loading="lazy"&gt;&lt;/iframe&gt;</textarea>
+        <div id="copyNotice" class="hidden text-xs font-semibold text-emerald-600">Copied to clipboard!</div>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button onclick="copyEmbedCode()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors">Copy Snippet</button>
+        <button id="closeEmbedBtn2" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-4 py-2 rounded-xl transition-colors">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. PRACTICE PROBLEMS (33 STANDARD INTEGRALS)
+    // -----------------------------------------------------------------------
+    const PRACTICE_PROBLEMS = [
+      { id: 1, integral: "\\int_{-1}^{1} 3x^2 \\sqrt{x^3 + 5} \\, dx", uCorrect: "u = x^3 + 5", distractors: ["u = 3x^2", "u = \\sqrt{x^3 + 5}", "u = x^3"], hint: "Let \\(u = x^3 + 5\\), then \\(du = 3x^2 \\, dx\\).", answer: "4\\sqrt{6} - \\frac{16}{3}" },
+      { id: 2, integral: "\\int x^3 (2 + x^4)^5 \\, dx", uCorrect: "u = 2 + x^4", distractors: ["u = x^3", "u = x^4", "u = (2 + x^4)^5"], hint: "Let \\(u = 2 + x^4\\), so \\(du = 4x^3 \\, dx\\).", answer: "\\frac{1}{24}(2 + x^4)^6 + C" },
+      { id: 3, integral: "\\int_{0}^{7} \\sqrt{4 + 3x} \\, dx", uCorrect: "u = 4 + 3x", distractors: ["u = 3x", "u = \\sqrt{4 + 3x}", "u = x + 4"], hint: "Let \\(u = 4 + 3x\\), so \\(du = 3 \\, dx\\).", answer: "26" },
+      { id: 4, integral: "\\int \\frac{1}{(1 - 6t)^4} \\, dt", uCorrect: "u = 1 - 6t", distractors: ["u = 6t", "u = (1 - 6t)^4", "u = t - 1"], hint: "Let \\(u = 1 - 6t\\), so \\(du = -6 \\, dt\\).", answer: "\\frac{1}{18(1 - 6t)^3} + C" },
+      { id: 5, integral: "\\int_{0}^{\\sqrt{\\pi}} x \\cos(x^2) \\, dx", uCorrect: "u = x^2", distractors: ["u = \\cos(x^2)", "u = x", "u = \\sin(x^2)"], hint: "Let \\(u = x^2\\), so \\(du = 2x \\, dx\\).", answer: "0" },
+      { id: 6, integral: "\\int \\frac{\\sec(1/x)}{x^2} \\, dx", uCorrect: "u = 1/x", distractors: ["u = x^2", "u = \\sec(1/x)", "u = \\ln(x)"], hint: "Let \\(u = 1/x\\), so \\(du = -\\frac{1}{x^2} \\, dx\\).", answer: "-\\ln\\left|\\frac{1 + \\sin(1/x)}{\\cos(1/x)}\\right| + C" },
+      { id: 7, integral: "\\int_{1/6}^{1/2} \\csc(\\pi t) \\cot(\\pi t) \\, dt", uCorrect: "u = \\pi t", distractors: ["u = \\csc(\\pi t)", "u = \\cot(\\pi t)", "u = t"], hint: "Let \\(u = \\pi t\\), so \\(du = \\pi \\, dt\\).", answer: "\\frac{1}{\\pi}" },
+      { id: 8, integral: "\\int x^2 (x^3 + 5)^9 \\, dx", uCorrect: "u = x^3 + 5", distractors: ["u = x^2", "u = (x^3 + 5)^9", "u = x^3"], hint: "Let \\(u = x^3 + 5\\), so \\(du = 3x^2 \\, dx\\).", answer: "\\frac{1}{30}(x^3 + 5)^{10} + C" },
+      { id: 9, integral: "\\int_{0}^{1} x e^{-x^2} \\, dx", uCorrect: "u = -x^2", distractors: ["u = e^{-x^2}", "u = x", "u = x^3"], hint: "Let \\(u = -x^2\\), so \\(du = -2x \\, dx\\).", answer: "\\frac{e - 1}{2e}" },
+      { id: 10, integral: "\\int (3t + 2)^{2.4} \\, dt", uCorrect: "u = 3t + 2", distractors: ["u = t^{2.4}", "u = 3t", "u = (3t + 2)^{2.4}"], hint: "Let \\(u = 3t + 2\\), so \\(du = 3 \\, dt\\).", answer: "\\frac{5}{51}(3t + 2)^{17/5} + C" },
+      { id: 11, integral: "\\int_{0}^{\\pi/2} \\cos(x) \\sin(\\sin(x)) \\, dx", uCorrect: "u = \\sin(x)", distractors: ["u = \\cos(x)", "u = \\sin(\\sin(x))", "u = x"], hint: "Let \\(u = \\sin(x)\\), so \\(du = \\cos(x) \\, dx\\).", answer: "1 - \\cos(1)" },
+      { id: 12, integral: "\\int \\frac{x}{(x^2 + 1)^2} \\, dx", uCorrect: "u = x^2 + 1", distractors: ["u = x", "u = (x^2 + 1)^2", "u = x^2"], hint: "Let \\(u = x^2 + 1\\), so \\(du = 2x \\, dx\\).", answer: "-\\frac{1}{2(x^2 + 1)} + C" },
+      { id: 13, integral: "\\int \\frac{\\sin^{-1}(x)}{\\sqrt{1 - x^2}} \\, dx", uCorrect: "u = \\sin^{-1}(x)", distractors: ["u = 1 - x^2", "u = \\sqrt{1 - x^2}", "u = x^2"], hint: "Let \\(u = \\sin^{-1}(x)\\), so \\(du = \\frac{1}{\\sqrt{1 - x^2}} \\, dx\\).", answer: "\\frac{1}{2}(\\sin^{-1}(x))^2 + C" },
+      { id: 14, integral: "\\int e^x \\sin(e^x) \\, dx", uCorrect: "u = e^x", distractors: ["u = \\sin(e^x)", "u = \\cos(e^x)", "u = x"], hint: "Let \\(u = e^x\\), so \\(du = e^x \\, dx\\).", answer: "-\\cos(e^x) + C" },
+      { id: 15, integral: "\\int_{-1}^{0} \\frac{8x}{(4x^2 + 1)^2} \\, dx", uCorrect: "u = 4x^2 + 1", distractors: ["u = 8x", "u = (4x^2 + 1)^2", "u = 2x"], hint: "Let \\(u = 4x^2 + 1\\), so \\(du = 8x \\, dx\\).", answer: "-\\frac{4}{5}" },
+      { id: 16, integral: "\\int \\frac{x}{x^2 + 1} \\, dx", uCorrect: "u = x^2 + 1", distractors: ["u = x", "u = \\ln(x^2 + 1)", "u = 2x"], hint: "Let \\(u = x^2 + 1\\), so \\(du = 2x \\, dx\\).", answer: "\\frac{1}{2}\\ln(x^2 + 1) + C" },
+      { id: 17, integral: "\\int_{0}^{1} -12x^2 (4x^3 - 1)^3 \\, dx", uCorrect: "u = 4x^3 - 1", distractors: ["u = -12x^2", "u = 4x^3", "u = (4x^3 - 1)^3"], hint: "Let \\(u = 4x^3 - 1\\), so \\(du = 12x^2 \\, dx\\).", answer: "-20" },
+      { id: 18, integral: "\\int \\sec(2\\theta) \\tan(2\\theta) \\, d\\theta", uCorrect: "u = 2\\theta", distractors: ["u = \\tan(2\\theta)", "u = \\sec(2\\theta)", "u = \\theta"], hint: "Let \\(u = 2\\theta\\), so \\(du = 2 \\, d\\theta\\).", answer: "\\frac{\\sec(2\\theta)}{2} + C" },
+      { id: 19, integral: "\\int_{-1}^{2} 6x (x^2 - 1)^2 \\, dx", uCorrect: "u = x^2 - 1", distractors: ["u = 6x", "u = (x^2 - 1)^2", "u = x^2"], hint: "Let \\(u = x^2 - 1\\), so \\(du = 2x \\, dx\\).", answer: "27" },
+      { id: 20, integral: "\\int \\sqrt{x} \\sin(1 + x^{3/2}) \\, dx", uCorrect: "u = 1 + x^{3/2}", distractors: ["u = \\sqrt{x}", "u = \\sin(1 + x^{3/2})", "u = x^{1/2}"], hint: "Let \\(u = 1 + x^{3/2}\\), so \\(du = \\frac{3}{2}\\sqrt{x} \\, dx\\).", answer: "-\\frac{2}{3}\\cos(1 + x^{3/2}) + C" },
+      { id: 21, integral: "\\int_{0}^{1} \\frac{24x}{(4x^2 + 4)^2} \\, dx", uCorrect: "u = 4x^2 + 4", distractors: ["u = 24x", "u = x^2", "u = (4x^2 + 4)^2"], hint: "Let \\(u = 4x^2 + 4\\), so \\(du = 8x \\, dx\\).", answer: "\\frac{3}{8}" },
+      { id: 22, integral: "\\int (1 + \\tan(\\theta))^5 \\sec^2(\\theta) \\, d\\theta", uCorrect: "u = 1 + \\tan(\\theta)", distractors: ["u = \\sec^2(\\theta)", "u = \\sec(\\theta)", "u = (1 + \\tan(\\theta))^5"], hint: "Let \\(u = 1 + \\tan(\\theta)\\), so \\(du = \\sec^2(\\theta) \\, d\\theta\\).", answer: "\\frac{1}{6}(1 + \\tan(\\theta))^6 + C" },
+      { id: 23, integral: "\\int_{-3}^{0} -\\frac{8x}{(2x^2 + 3)^2} \\, dx", uCorrect: "u = 2x^2 + 3", distractors: ["u = -8x", "u = 2x^2", "u = (2x^2 + 3)^2"], hint: "Let \\(u = 2x^2 + 3\\), so \\(du = 4x \\, dx\\).", answer: "\\frac{4}{7}" },
+      { id: 24, integral: "\\int e^{\\cos(t)} \\sin(t) \\, dt", uCorrect: "u = \\cos(t)", distractors: ["u = \\sin(t)", "u = e^{\\cos(t)}", "u = t"], hint: "Let \\(u = \\cos(t)\\), so \\(du = -\\sin(t) \\, dt\\).", answer: "-e^{\\cos(t)} + C" },
+      { id: 25, integral: "\\int_{0}^{1} \\frac{16x}{(4x^2 + 4)^2} \\, dx", uCorrect: "u = 4x^2 + 4", distractors: ["u = 16x", "u = (4x^2 + 4)^2", "u = 4x"], hint: "Let \\(u = 4x^2 + 4\\), so \\(du = 8x \\, dx\\).", answer: "\\frac{1}{4}" },
+      { id: 26, integral: "\\int \\frac{\\tan^{-1}(x)}{1 + x^2} \\, dx", uCorrect: "u = \\tan^{-1}(x)", distractors: ["u = 1 + x^2", "u = x^2", "u = \\tan(x)"], hint: "Let \\(u = \\tan^{-1}(x)\\), so \\(du = \\frac{1}{1 + x^2} \\, dx\\).", answer: "\\frac{1}{2}(\\tan^{-1}(x))^2 + C" },
+      { id: 27, integral: "\\int_{-1}^{0} 18x^2 (3x^3 + 3)^2 \\, dx", uCorrect: "u = 3x^3 + 3", distractors: ["u = 18x^2", "u = x^3", "u = (3x^3 + 3)^2"], hint: "Let \\(u = 3x^3 + 3\\), so \\(du = 9x^2 \\, dx\\).", answer: "18" },
+      { id: 28, integral: "\\int \\frac{\\sin(\\ln(x))}{x} \\, dx", uCorrect: "u = \\ln(x)", distractors: ["u = \\sin(\\ln(x))", "u = x", "u = 1/x"], hint: "Let \\(u = \\ln(x)\\), so \\(du = \\frac{1}{x} \\, dx\\).", answer: "-\\cos(\\ln(x)) + C" },
+      { id: 29, integral: "\\int_{0}^{1} -\\frac{8x}{(4x^2 + 2)^2} \\, dx", uCorrect: "u = 4x^2 + 2", distractors: ["u = -8x", "u = 4x^2", "u = (4x^2 + 2)^2"], hint: "Let \\(u = 4x^2 + 2\\), so \\(du = 8x \\, dx\\).", answer: "-\\frac{1}{3}" },
+      { id: 30, integral: "\\int \\frac{e^x}{e^x + 1} \\, dx", uCorrect: "u = e^x + 1", distractors: ["u = e^x", "u = x + 1", "u = \\ln(e^x + 1)"], hint: "Let \\(u = e^x + 1\\), so \\(du = e^x \\, dx\\).", answer: "\\ln(e^x + 1) + C" },
+      { id: 31, integral: "\\int \\frac{\\cos(\\pi/x)}{x^2} \\, dx", uCorrect: "u = \\pi/x", distractors: ["u = x^2", "u = \\cos(\\pi/x)", "u = \\pi"], hint: "Let \\(u = \\pi/x\\), so \\(du = -\\frac{\\pi}{x^2} \\, dx\\).", answer: "-\\frac{1}{\\pi}\\sin\\left(\\frac{\\pi}{x}\\right) + C" },
+      { id: 32, integral: "\\int \\frac{\\sin(x)}{1 + \\cos^2(x)} \\, dx", uCorrect: "u = \\cos(x)", distractors: ["u = 1 + \\cos^2(x)", "u = \\sin(x)", "u = \\cos^2(x)"], hint: "Let \\(u = \\cos(x)\\), so \\(du = -\\sin(x) \\, dx\\) and the denominator becomes \\(1 + u^2\\).", answer: "-\\tan^{-1}(\\cos(x)) + C" },
+      { id: 33, integral: "\\int \\frac{1}{\\cos^2(t) \\sqrt{1 + \\tan(t)}} \\, dt", uCorrect: "u = 1 + \\tan(t)", distractors: ["u = \\cos(t)", "u = \\cos^2(t)", "u = \\sqrt{1 + \\tan(t)}"], hint: "Recall \\(\\frac{1}{\\cos^2(t)} = \\sec^2(t)\\). Let \\(u = 1 + \\tan(t)\\), so \\(du = \\sec^2(t) \\, dt\\).", answer: "2\\sqrt{1 + \\tan(t)} + C" }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 2. CHALLENGE PROBLEMS (12 HARDER INTEGRALS)
+    // -----------------------------------------------------------------------
+    const CHALLENGE_PROBLEMS = [
+      { id: 1, integral: "\\int_{0}^{1} \\frac{x}{\\sqrt{x + 1}} \\, dx", uCorrect: "u = x + 1 \\implies x = u - 1", distractors: ["u = x^2", "u = \\sqrt{x}", "u = \\frac{1}{x + 1}"], hint: "Let \\(u = x + 1\\) and rewrite the numerator using \\(x = u - 1\\).", answer: "\\frac{4 - 2\\sqrt{2}}{3}" },
+      { id: 2, integral: "\\int \\frac{1}{2x^2 - 12x + 26} \\, dx", uCorrect: "\\text{Complete the square}", distractors: ["u = 2x^2 - 12x + 26", "u = 4x - 12", "\\text{Odd function symmetry}"], hint: "Factor out 2 and complete the square in the denominator to get an arctangent form.", answer: "\\frac{1}{4}\\tan^{-1}\\left(\\frac{x - 3}{2}\\right) + C" },
+      { id: 3, integral: "\\int \\frac{x}{1 + x^4} \\, dx", uCorrect: "u = x^2", distractors: ["u = 1 + x^4", "u = x^4", "u = \\tan^{-1}(x)"], hint: "Let \\(u = x^2\\), so \\(du = 2x \\, dx\\) and the denominator becomes \\(1 + u^2\\).", answer: "\\frac{1}{2}\\tan^{-1}(x^2) + C" },
+      { id: 4, integral: "\\int (x + 3)\\sqrt{x - 1} \\, dx", uCorrect: "u = x - 1 \\implies x + 3 = u + 4", distractors: ["u = x + 3", "u = \\sqrt{x - 1}", "u = x^2 - 1"], hint: "Let \\(u = x - 1\\), then substitute \\(x + 3 = u + 4\\).", answer: "\\frac{2}{15}(x - 1)^{3/2}(3x + 17) + C" },
+      { id: 5, integral: "\\int \\frac{x^2}{\\sqrt{1 - x}} \\, dx", uCorrect: "u = 1 - x \\implies x = 1 - u", distractors: ["u = x^2", "u = \\sqrt{x}", "u = 1 + x"], hint: "Let \\(u = 1 - x\\) and substitute \\(x = 1 - u\\) (so \\(x^2 = (1 - u)^2\\)).", answer: "-\\frac{2}{15}\\sqrt{1 - x}(3x^2 + 4x + 8) + C" },
+      { id: 6, integral: "\\int x^3 \\sqrt{x^2 + 1} \\, dx", uCorrect: "u = x^2 + 1 \\implies x^2 = u - 1", distractors: ["u = x^3", "u = x", "\\text{Complete the square}"], hint: "Split \\(x^3 = x^2 \\cdot x\\), let \\(u = x^2 + 1\\), and rewrite \\(x^2 = u - 1\\).", answer: "\\frac{1}{15}(x^2 + 1)^{3/2}(3x^2 - 1) + C" },
+      { id: 7, integral: "\\int \\frac{1}{\\sqrt{21 - 4x - x^2}} \\, dx", uCorrect: "\\text{Complete the square}", distractors: ["u = 21 - 4x - x^2", "u = -4 - 2x", "u = x^2"], hint: "Complete the square under the square root to get an arcsine form: \\(25 - (x + 2)^2\\).", answer: "\\sin^{-1}\\left(\\frac{x + 2}{5}\\right) + C" },
+      { id: 8, integral: "\\int_{-\\pi/2}^{\\pi/2} \\frac{x^2 \\sin(x)}{1 + x^6} \\, dx", uCorrect: "\\text{Odd function on } [-a, a]", distractors: ["u = 1 + x^6", "u = x^3", "u = \\sin(x)"], hint: "This is an odd function integrated over a symmetric interval \\([-\\pi/2, \\pi/2]\\).", answer: "0" },
+      { id: 9, integral: "\\int \\frac{3x - 1}{x^2 + 10x + 28} \\, dx", uCorrect: "\\text{Complete the square, } x = u - 5", distractors: ["u = x^2", "u = 3x - 1", "\\text{Odd function symmetry}"], hint: "Complete the square in the denominator: \\((x + 5)^2 + 3\\), then let \\(u = x + 5\\) (so \\(x = u - 5\\)).", answer: "\\frac{3}{2}\\ln(x^2 + 10x + 28) - \\frac{16\\sqrt{3}}{3}\\tan^{-1}\\left(\\frac{\\sqrt{3}(x + 5)}{3}\\right) + C" },
+      { id: 10, integral: "\\int_{0}^{4} \\frac{x}{\\sqrt{1 + 2x}} \\, dx", uCorrect: "u = 1 + 2x \\implies x = \\frac{1}{2}(u - 1)", distractors: ["u = x^2", "u = 2x", "u = \\sqrt{x}"], hint: "Let \\(u = 1 + 2x\\) and substitute \\(x = \\frac{1}{2}(u - 1)\\).", answer: "\\frac{10}{3}" },
+      { id: 11, integral: "\\int_{-1}^{1} \\frac{\\sin(x)}{1 + x^2} \\, dx", uCorrect: "\\text{Odd function on } [-a, a]", distractors: ["u = 1 + x^2", "u = \\sin(x)", "u = x^2"], hint: "This is an odd function integrated over a symmetric interval \\([-1, 1]\\).", answer: "0" },
+      { id: 12, integral: "\\int \\frac{1}{e^x + 1} \\, dx", uCorrect: "1 = (e^x + 1) - e^x, \\; u = e^x + 1", distractors: ["u = e^{-x}", "u = x + 1", "\\text{Complete the square}"], hint: "Rewrite the numerator as \\(1 = (e^x + 1) - e^x\\), split into two integrals, and use \\(u = e^x + 1\\).", answer: "x - \\ln(e^x + 1) + C" }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 3. STATE & HELPERS
+    // -----------------------------------------------------------------------
+    let currentDifficulty = "practice";
+    let currentFilter = "all"; // 'all' | 'definite' | 'indefinite'
+    let currentIndex = 0;
+    let scoreCorrect = 0;
+    let scoreTotal = 0;
+    let answeredCurrent = false;
+
+    function isDefinite(item) {
+      return item.integral.includes("_{");
+    }
+
+    function getActiveBank() {
+      const base = currentDifficulty === "practice" ? PRACTICE_PROBLEMS : CHALLENGE_PROBLEMS;
+      if (currentFilter === "definite") return base.filter(isDefinite);
+      if (currentFilter === "indefinite") return base.filter(p => !isDefinite(p));
+      return base;
+    }
+
+    function updateFilterCounts() {
+      const base = currentDifficulty === "practice" ? PRACTICE_PROBLEMS : CHALLENGE_PROBLEMS;
+      const defCount = base.filter(isDefinite).length;
+      const indefCount = base.length - defCount;
+      document.getElementById("filter-all").textContent = `All Types (${base.length})`;
+      document.getElementById("filter-definite").textContent = `Definite Integrals (${defCount})`;
+      document.getElementById("filter-indefinite").textContent = `Indefinite Integrals (${indefCount})`;
+    }
+
+    function setIntegralFilter(filter) {
+      currentFilter = filter;
+      currentIndex = 0;
+
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.remove("bg-indigo-600", "text-white", "shadow-xs");
+        btn.classList.add("bg-white", "text-slate-600", "border", "border-slate-200", "hover:border-indigo-300", "hover:text-indigo-700");
+      });
+      const activeBtn = document.getElementById(`filter-${filter}`);
+      activeBtn.classList.add("bg-indigo-600", "text-white", "shadow-xs");
+      activeBtn.classList.remove("bg-white", "text-slate-600", "border", "border-slate-200", "hover:border-indigo-300", "hover:text-indigo-700");
+
+      populateDropdown();
+      loadProblem();
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderMath(targetEl = document.body) {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(targetEl, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. DIFFICULTY & NAVIGATION
+    // -----------------------------------------------------------------------
+    function setDifficulty(diff) {
+      currentDifficulty = diff;
+      currentIndex = 0;
+
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.classList.remove("bg-white", "text-indigo-700", "shadow-sm");
+        btn.classList.add("text-slate-600", "hover:text-slate-900");
+      });
+      const activeBtn = document.getElementById(`mode-${diff}`);
+      activeBtn.classList.add("bg-white", "text-indigo-700", "shadow-sm");
+      activeBtn.classList.remove("text-slate-600", "hover:text-slate-900");
+
+      updateFilterCounts();
+      populateDropdown();
+      loadProblem();
+    }
+
+    function populateDropdown() {
+      const bank = getActiveBank();
+      const label = currentDifficulty === "practice" ? "Practice" : "Challenge";
+      const sel = document.getElementById("problemSelect");
+      sel.innerHTML = bank.map((p, idx) => `<option value="${idx}">${label} #${p.id}</option>`).join("");
+    }
+
+    function selectProblem(val) {
+      currentIndex = parseInt(val, 10);
+      loadProblem();
+    }
+
+    function prevProblem() {
+      const bank = getActiveBank();
+      currentIndex = (currentIndex - 1 + bank.length) % bank.length;
+      loadProblem();
+    }
+
+    function nextSequentialProblem() {
+      const bank = getActiveBank();
+      currentIndex = (currentIndex + 1) % bank.length;
+      loadProblem();
+    }
+
+    function nextRandomProblem() {
+      const bank = getActiveBank();
+      if (bank.length <= 1) return;
+      let randIdx = currentIndex;
+      while (randIdx === currentIndex) {
+        randIdx = Math.floor(Math.random() * bank.length);
+      }
+      currentIndex = randIdx;
+      loadProblem();
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. RENDER ACTIVE PROBLEM
+    // -----------------------------------------------------------------------
+    function loadProblem() {
+      answeredCurrent = false;
+      const bank = getActiveBank();
+      const item = bank[currentIndex];
+      const label = currentDifficulty === "practice" ? "Practice" : "Challenge";
+
+      document.getElementById("problemBadge").textContent = `${label} #${item.id} of ${bank.length}`;
+      document.getElementById("problemSelect").value = String(currentIndex);
+      document.getElementById("problemTypeLabel").textContent =
+        currentDifficulty === "practice"
+          ? "Standard Practice — Evaluate Using u-Substitution"
+          : "Challenge Problem — Algebraic Manipulation & Substitution";
+
+      const integralEl = document.getElementById("integralMath");
+      integralEl.innerHTML = `$$${item.integral}$$`;
+
+      document.getElementById("choiceStatus").innerHTML = "";
+
+      // Build shuffled 4 options
+      const allOptions = shuffleArray([item.uCorrect, ...item.distractors]);
+      const grid = document.getElementById("uOptionsGrid");
+      grid.innerHTML = allOptions.map(opt => `
+        <button type="button" onclick="checkChoice(this)" data-val="${opt.replace(/"/g, '&quot;')}" class="u-opt-btn p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-center text-sm font-semibold text-slate-800 transition-all shadow-2xs">
+          \\(${opt}\\)
+        </button>
+      `).join("");
+
+      // Reset Hint & Answer Boxes
+      const hintBox = document.getElementById("hintBox");
+      hintBox.classList.add("hidden");
+      hintBox.innerHTML = `<strong>Hint:</strong> ${item.hint}`;
+      document.getElementById("toggleHintBtn").innerHTML = "<span>&#128161; Show Hint</span>";
+
+      const answerBox = document.getElementById("answerBox");
+      answerBox.classList.add("hidden");
+      answerBox.innerHTML = `<div class="font-bold text-emerald-900 mb-1">Final Answer:</div><div class="text-base sm:text-lg py-1 overflow-x-auto">$$${item.answer}$$</div>`;
+      document.getElementById("toggleAnswerBtn").innerHTML = "<span>&#10003; Reveal Final Answer</span>";
+
+      renderMath(document.body);
+    }
+
+    function checkChoice(btnEl) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      scoreTotal += 1;
+
+      const bank = getActiveBank();
+      const item = bank[currentIndex];
+      const chosen = btnEl.dataset.val;
+      const isCorrect = chosen === item.uCorrect;
+
+      if (isCorrect) scoreCorrect += 1;
+      document.getElementById("scoreCorrect").textContent = String(scoreCorrect);
+      document.getElementById("scoreTotal").textContent = String(scoreTotal);
+
+      document.querySelectorAll(".u-opt-btn").forEach(b => {
+        if (b.dataset.val === item.uCorrect) {
+          b.classList.remove("border-slate-200", "bg-white", "hover:border-indigo-400", "hover:bg-indigo-50/40");
+          b.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900", "ring-2", "ring-emerald-200");
+        } else if (b === btnEl && !isCorrect) {
+          b.classList.remove("border-slate-200", "bg-white", "hover:border-indigo-400", "hover:bg-indigo-50/40");
+          b.classList.add("border-rose-400", "bg-rose-50", "text-rose-900");
+        }
+      });
+
+      const statusEl = document.getElementById("choiceStatus");
+      statusEl.innerHTML = isCorrect
+        ? '<span class="text-emerald-600">&#10003; Great choice! Now evaluate the integral.</span>'
+        : '<span class="text-rose-600">&#10007; See highlighted substitution.</span>';
+    }
+
+    function toggleHint() {
+      const box = document.getElementById("hintBox");
+      const btn = document.getElementById("toggleHintBtn");
+      const hidden = box.classList.toggle("hidden");
+      btn.innerHTML = hidden ? "<span>&#128161; Show Hint</span>" : "<span>&#128161; Hide Hint</span>";
+      if (!hidden) renderMath(box);
+    }
+
+    function toggleAnswer() {
+      const box = document.getElementById("answerBox");
+      const btn = document.getElementById("toggleAnswerBtn");
+      const hidden = box.classList.toggle("hidden");
+      btn.innerHTML = hidden ? "<span>&#10003; Reveal Final Answer</span>" : "<span>&#10003; Hide Answer</span>";
+      if (!hidden) renderMath(box);
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. INITIALIZE
+    // -----------------------------------------------------------------------
+    window.addEventListener("load", () => {
+      updateFilterCounts();
+      populateDropdown();
+      loadProblem();
+      renderMath(document.body);
+    });
+  </script>
+</body>
+</html>
